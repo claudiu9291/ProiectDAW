@@ -56,6 +56,7 @@ final class AdminController extends Controller
         }
 
         $users->updateRole($target->id, $role);
+        $this->log('ROLE_CHANGED', ['user_id' => $target->id, 'email' => $target->email, 'from' => $target->role->value, 'to' => $role->value]);
         if ($role === Role::Farmer && !$users->hasFarmerProfile($target->id)) {
             $users->createFarmerProfile($target->id, 'Ferma ' . $target->name, null);
         }
@@ -63,5 +64,6 @@ final class AdminController extends Controller
         $this->flash('success', "Rolul utilizatorului {$target->name} a fost schimbat în {$role->label()}.");
         return $this->redirect('/admin');
     }
+
 
 }

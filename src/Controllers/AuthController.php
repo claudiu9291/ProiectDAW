@@ -35,10 +35,13 @@ final class AuthController extends Controller
 
         $user = $this->auth->attempt($email, (string) $request->input('password', ''));
         if ($user === null) {
+            $this->log('LOGIN_FAILED', ['email' => $email], 'WARNING');
             return $this->backWithInput($request, $back, 'Email sau parolă incorectă.');
         }
 
         $this->auth->login($user);
+        $this->logger->withContext(['user' => $user->email]);
+        $this->log('LOGIN_SUCCESS', ['role' => $user->role->value]);
         $this->flash('success', "Bine ai revenit, {$user->name}!");
 
         $default = match ($user->role) {
@@ -80,13 +83,16 @@ final class AuthController extends Controller
                 $localityId
             );
         } catch (ValidationException $e) {
+            $this->log('REGISTER_FAILED', ['email' => $request->string('email'), 'fields' => array_keys($e->getErrors())], 'WARNING');
             return $this->backWithInput($request, '/inregistrare', implode(' ', $e->getErrors()));
         }
 
         $user = $this->container->get(\App\Contracts\UserRepositoryInterface::class)->findById($userId);
         if ($user !== null) {
             $this->auth->login($user);
+            $this->logger->withContext(['user' => $user->email]);
         }
+        $this->log('REGISTER', ['user_id' => $userId, 'role' => $role->value]);
         $this->flash('success', 'Contul a fost creat. Bine ai venit pe AgroLocal!');
 
         return $this->redirect($role === Role::Farmer ? '/produse/adauga' : '/produse');
@@ -94,6 +100,7 @@ final class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
+        $this->log('LOGOUT');
         $this->auth->logout();
         $this->flash('info', 'Te-ai deconectat cu succes.');
         return $this->redirect('/');

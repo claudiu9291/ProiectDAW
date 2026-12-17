@@ -48,6 +48,7 @@ final class ProductController extends Controller
         $items = $this->products()->search($query, $categoryId, self::PER_PAGE, ($page - 1) * self::PER_PAGE);
 
         if ($query !== '') {
+            $this->log('PRODUCT_SEARCH', ['q' => $query, 'results' => $total], 'DEBUG');
         }
 
         $title = $category !== null ? $category['name'] . ' de la fermieri locali' : 'Catalog produse bio și tradiționale';
@@ -123,10 +124,12 @@ final class ProductController extends Controller
             $this->products()->save($product);
         } catch (InvalidArgumentException | ValidationException $e) {
             return $this->backWithInput($request, '/produse/adauga', $this->errorMessage($e));
-        } catch (PDOException) {
+        } catch (PDOException $e) {
+            $this->log('PRODUCT_SAVE_FAILED', ['error' => $e->getMessage()], 'ERROR');
             return $this->backWithInput($request, '/produse/adauga', 'Produsul nu a putut fi salvat. Verifică datele și încearcă din nou.');
         }
 
+        $this->log('PRODUCT_CREATED', ['id' => $product->getId(), 'name' => $product->getName(), 'type' => $product->getType()]);
         $this->flash('success', "Produsul „{$product->getName()}” a fost publicat.");
         return $this->redirect('/produs/' . $product->getSlug());
     }
@@ -153,6 +156,7 @@ final class ProductController extends Controller
             return $this->backWithInput($request, '/produse/' . $existing->getId() . '/editare', $this->errorMessage($e));
         }
 
+        $this->log('PRODUCT_UPDATED', ['id' => $product->getId(), 'name' => $product->getName()]);
         $this->flash('success', "Produsul „{$product->getName()}” a fost actualizat.");
         return $this->redirect('/produs/' . $product->getSlug());
     }
@@ -161,6 +165,7 @@ final class ProductController extends Controller
     {
         $product = $this->findManageable((int) $id);
         $deleted = $this->products()->delete((int) $product->getId());
+        $this->log('PRODUCT_DELETED', ['id' => $product->getId(), 'name' => $product->getName(), 'mode' => $deleted ? 'sters' : 'arhivat']);
 
         $this->flash('success', $deleted
             ? "Produsul „{$product->getName()}” a fost șters."

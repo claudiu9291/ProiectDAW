@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Contracts\ActivityLoggerInterface;
 use App\Core\Container;
 use App\Core\Request;
 use App\Core\Response;
@@ -12,19 +13,21 @@ use App\Models\User;
 use App\Security\AuthService;
 
 /**
- * Controller de bază (moștenit de toate controllerele): acces la view, sesiune și autentificare.
+ * Controller de bază (moștenit de toate controllerele): acces la view, sesiune, autentificare și jurnal.
  */
 abstract class Controller
 {
     protected View $view;
     protected Session $session;
     protected AuthService $auth;
+    protected ActivityLoggerInterface $logger;
 
     public function __construct(protected readonly Container $container)
     {
         $this->view = $container->get(View::class);
         $this->session = $container->get(Session::class);
         $this->auth = $container->get(AuthService::class);
+        $this->logger = $container->get(ActivityLoggerInterface::class);
     }
 
     /** @param array<string, mixed> $data */
@@ -46,6 +49,12 @@ abstract class Controller
     protected function user(): ?User
     {
         return $this->auth->user();
+    }
+
+    /** @param array<string, mixed> $details */
+    protected function log(string $action, array $details = [], string $level = 'INFO'): void
+    {
+        $this->logger->record($action, $details, $level);
     }
 
     protected function absoluteUrl(string $path): string
