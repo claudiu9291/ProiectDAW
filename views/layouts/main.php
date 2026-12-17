@@ -19,7 +19,6 @@ $ogImageUrl = rtrim((string) $baseUrl, '/') . '/' . ltrim((string) $ogImage, '/'
     <meta name="author" content="AgroLocal">
     <link rel="icon" href="<?= e($this->asset('img/favicon.svg')) ?>" type="image/svg+xml">
 
-    <!-- Previzualizare la distribuirea pe rețele sociale (Open Graph / Twitter) -->
     <meta property="og:locale" content="ro_RO">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AgroLocal">
@@ -37,7 +36,6 @@ $ogImageUrl = rtrim((string) $baseUrl, '/') . '/' . ltrim((string) $ogImage, '/'
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@600;700&amp;display=swap">
-    <!-- Stiluri proprii: 3 fișiere CSS separate -->
     <link rel="stylesheet" href="<?= e($this->asset('css/main.css')) ?>">
     <link rel="stylesheet" href="<?= e($this->asset('css/animations.css')) ?>">
     <link rel="stylesheet" href="<?= e($this->asset('css/responsive.css')) ?>">

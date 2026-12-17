@@ -7,13 +7,6 @@ use App\Core\Env;
 use PDO;
 use RuntimeException;
 
-/**
- * Conexiune PDO la baza de date relațională.
- *  - MySQL/MariaDB (producție, docker-compose): DB_DSN=mysql:host=...;dbname=...;charset=utf8mb4 (+ parolă obligatorie)
- *  - SQLite (implicit, zero configurare): storage/database.sqlite, creată automat din database/schema.sqlite.sql
- *
- * Toate interogările folosesc prepared statements reale (ATTR_EMULATE_PREPARES = false) => protecție SQL injection.
- */
 final class Database
 {
     public static function connect(string $rootPath): PDO
@@ -58,10 +51,6 @@ final class Database
         return $pdo;
     }
 
-    /**
-     * Fișierele SQL conțin marcaje ({{HASH_ADMIN}} etc.) în locul parolelor demo; la prima conexiune
-     * le înlocuim cu hash-uri bcrypt generate de password_hash (parola în clar nu ajunge în baza de date).
-     */
     public static function hashDemoPasswords(PDO $pdo): void
     {
         $demoPasswords = [
@@ -73,7 +62,7 @@ final class Database
         try {
             $rows = $pdo->query("SELECT id, password_hash FROM users WHERE password_hash LIKE '{{HASH%'")->fetchAll();
         } catch (\PDOException) {
-            return; // schema nu este încă creată
+            return; // schema not created yet
         }
 
         $update = $pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
@@ -85,7 +74,6 @@ final class Database
         }
     }
 
-    /** Creează schema + datele demo la prima rulare (doar pentru SQLite). */
     public static function migrateSqlite(PDO $pdo, string $schemaFile): void
     {
         $exists = $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'users'")->fetchColumn();

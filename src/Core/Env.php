@@ -3,9 +3,6 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Încărcare și citire variabile de mediu (.env) – fără dependențe externe.
- */
 final class Env
 {
     public static function load(string $file): void
@@ -24,7 +21,6 @@ final class Env
             $key = trim($key);
             $value = trim($value, " \t\n\r\0\x0B\"'");
 
-            // Variabilele deja definite de server/container au prioritate față de .env
             if ($key !== '' && getenv($key) === false) {
                 putenv("{$key}={$value}");
                 $_ENV[$key] = $value;

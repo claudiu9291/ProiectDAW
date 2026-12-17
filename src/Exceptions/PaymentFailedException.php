@@ -5,7 +5,6 @@ namespace App\Exceptions;
 
 use Throwable;
 
-/** Procesatorul de plăți nu a putut crea sau verifica plata. */
 final class PaymentFailedException extends AppException
 {
     protected int $statusCode = 502;

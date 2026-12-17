@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-/** Date de intrare invalide (formulare). */
 class ValidationException extends AppException
 {
     protected int $statusCode = 422;

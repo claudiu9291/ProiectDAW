@@ -1,11 +1,5 @@
--- =============================================================================
--- AgroLocal – schema relațională (SQLite) – normalizată în a treia formă normală (3NF)
--- Folosită automat de aplicație la prima rulare (storage/database.sqlite) și în teste.
--- Varianta MySQL echivalentă: database/schema.sql
--- =============================================================================
 PRAGMA foreign_keys = ON;
 
--- Județe și localități: localitatea determină județul => tabele separate (fără dependență tranzitivă)
 CREATE TABLE counties (
     id   INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE
@@ -18,7 +12,6 @@ CREATE TABLE localities (
     UNIQUE (county_id, name)
 );
 
--- Utilizatori (autentificare + rol pentru autorizare)
 CREATE TABLE users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     name          TEXT NOT NULL,
@@ -28,7 +21,6 @@ CREATE TABLE users (
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Profilul de fermă (relație 1:1 cu users; cheia primară este chiar user_id)
 CREATE TABLE farmers (
     user_id     INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     farm_name   TEXT NOT NULL,
@@ -42,7 +34,6 @@ CREATE TABLE categories (
     slug TEXT NOT NULL UNIQUE
 );
 
--- Certificatele ecologice RO-ECO (un certificat poate acoperi mai multe produse)
 CREATE TABLE eco_certificates (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     code         TEXT NOT NULL UNIQUE,
@@ -50,8 +41,6 @@ CREATE TABLE eco_certificates (
     valid_until  TEXT
 );
 
--- Produse: prețul final NU este stocat (se calculează în clasa BioProduct/TraditionalProduct),
--- iar numele fermei/categoriei se obțin prin JOIN => fără date derivate sau redundante.
 CREATE TABLE products (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
     farmer_id          INTEGER NOT NULL REFERENCES farmers(user_id) ON DELETE CASCADE,
@@ -71,7 +60,6 @@ CREATE TABLE products (
 CREATE INDEX idx_products_farmer ON products(farmer_id);
 CREATE INDEX idx_products_category ON products(category_id);
 
--- Comenzi: totalul se calculează din order_items (nu este stocat redundant)
 CREATE TABLE orders (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -83,7 +71,6 @@ CREATE TABLE orders (
 );
 CREATE INDEX idx_orders_user ON orders(user_id);
 
--- Liniile comenzii: cheie compusă; unit_price = prețul din momentul cumpărării (depinde de întreaga cheie)
 CREATE TABLE order_items (
     order_id   INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
     product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
@@ -92,9 +79,6 @@ CREATE TABLE order_items (
     PRIMARY KEY (order_id, product_id)
 );
 
--- =============================================================================
--- Date demonstrative (conturile demo sunt documentate în README.md)
--- =============================================================================
 INSERT INTO counties (id, name) VALUES (1, 'Brașov'), (2, 'Dâmbovița'), (3, 'Cluj'), (4, 'Vrancea');
 INSERT INTO localities (id, county_id, name) VALUES
     (1, 1, 'Hărman'), (2, 1, 'Moieciu'), (3, 1, 'Brașov'),

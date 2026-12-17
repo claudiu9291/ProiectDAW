@@ -1,5 +1,3 @@
-# Render Blueprint: aplicația PHP + Apache din Dockerfile, plan gratuit.
-# Render → New → Blueprint → alege repository-ul; deploy automat la fiecare push pe main.
 services:
   - type: web
     name: agrolocal
@@ -17,7 +15,6 @@ services:
         value: "true"
       - key: LOG_PAGE_VIEWS
         value: "true"
-      # Cheile Stripe se completează în Render (Environment), nu în git.
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_WEBHOOK_SECRET

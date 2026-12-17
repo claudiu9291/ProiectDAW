@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-/** Utilizatorul nu este autentificat. */
 final class AuthenticationException extends AppException
 {
     protected int $statusCode = 401;

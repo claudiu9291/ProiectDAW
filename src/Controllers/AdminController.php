@@ -13,9 +13,6 @@ use App\Exceptions\ValidationException;
 use App\Logging\FileActivityLogger;
 use App\Models\Role;
 
-/**
- * Panou de administrare: statistici, utilizatori și roluri, toate comenzile, jurnalul de activitate.
- */
 final class AdminController extends Controller
 {
     public function dashboard(Request $request): Response
@@ -65,7 +62,6 @@ final class AdminController extends Controller
         $this->flash('success', "Rolul utilizatorului {$target->name} a fost schimbat în {$role->label()}.");
         return $this->redirect('/admin');
     }
-
 
     public function logs(Request $request): Response
     {

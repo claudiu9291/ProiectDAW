@@ -6,10 +6,6 @@ namespace App\Models;
 use App\Security\InputSanitizer;
 use InvalidArgumentException;
 
-/**
- * Clasa abstractă de bază pentru produse (moștenită de BioProduct și TraditionalProduct).
- * Conține validările comune; prețul final este calculat polimorfic de fiecare subclasă.
- */
 abstract class AbstractProduct
 {
     public const UNITS = ['kg', 'g', 'buc', 'litru', 'borcan', 'legătură'];
@@ -39,19 +35,16 @@ abstract class AbstractProduct
         $this->setStock($stock);
     }
 
-    /** Prețul plătit de client (fiecare tip de produs aplică propria regulă). */
     abstract public function calculateFinalPrice(): float;
 
     abstract public function getDiscountPercent(): float;
 
-    /** 'bio' sau 'traditional' */
     abstract public function getType(): string;
 
     abstract public function getTypeLabel(): string;
 
     public function setName(string $name): void
     {
-        // Fără tag-uri HTML la intrare (protecție XSS); escaping-ul se face oricum la afișare.
         $clean = InputSanitizer::singleLine($name);
         $length = mb_strlen($clean);
         if ($length < 3 || $length > 100) {
@@ -144,7 +137,6 @@ abstract class AbstractProduct
         $this->active = $active;
     }
 
-    /** Transformă un nume într-un slug SEO-friendly (cu transliterarea diacriticelor românești). */
     public static function slugify(string $text): string
     {
         $map = [
@@ -159,7 +151,6 @@ abstract class AbstractProduct
 
     public function getImagePath(): string
     {
-        // Imaginile încărcate stau în /uploads; ilustrațiile demo au o cale relativă proprie.
         return str_contains($this->imageFilename, '/') ? $this->imageFilename : 'uploads/' . $this->imageFilename;
     }
 

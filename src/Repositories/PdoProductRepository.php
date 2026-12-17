@@ -9,9 +9,6 @@ use App\Models\BioProduct;
 use App\Models\ProductFactory;
 use PDO;
 
-/**
- * Implementarea Repository pentru produse, cu PDO și prepared statements (fără concatenare de input în SQL).
- */
 final class PdoProductRepository implements ProductRepositoryInterface
 {
     private const SELECT = <<<SQL
@@ -104,7 +101,6 @@ final class PdoProductRepository implements ProductRepositoryInterface
         ];
 
         if ($product->getId() === null) {
-            // Notă: MySQL cu prepared statements native nu permite refolosirea aceluiași parametru numit.
             $params[':created_at'] = $params[':now'];
             $stmt = $this->pdo->prepare(
                 'INSERT INTO products (farmer_id, category_id, eco_certificate_id, name, slug, description, base_price, stock, unit, image_filename, is_active, created_at, updated_at)
@@ -133,7 +129,6 @@ final class PdoProductRepository implements ProductRepositoryInterface
         $stmt->execute([':id' => $id]);
 
         if ((int) $stmt->fetchColumn() > 0) {
-            // Produsul apare în comenzi: îl arhivăm pentru a păstra istoricul (integritate referențială).
             $this->pdo->prepare('UPDATE products SET is_active = 0, updated_at = :now WHERE id = :id')
                 ->execute([':id' => $id, ':now' => date('Y-m-d H:i:s')]);
             return false;
@@ -155,9 +150,7 @@ final class PdoProductRepository implements ProductRepositoryInterface
         return (int) $this->pdo->query('SELECT COUNT(*) FROM products WHERE is_active = 1')->fetchColumn();
     }
 
-    /**
-     * @return array{0:string, 1:array<string, string|int>}
-     */
+    /** @return array{0:string, 1:array<string, string|int>} */
     private function buildFilters(?string $query, ?int $categoryId): array
     {
         $where = ['p.is_active = 1'];
@@ -165,7 +158,6 @@ final class PdoProductRepository implements ProductRepositoryInterface
 
         $query = $query !== null ? trim($query) : '';
         if ($query !== '') {
-            // Caracterele speciale LIKE (% _) sunt escapate: căutarea este literală.
             $escaped = strtr(mb_substr($query, 0, 80), ['!' => '!!', '%' => '!%', '_' => '!_']);
             $where[] = "(p.name LIKE :q1 ESCAPE '!' OR p.description LIKE :q2 ESCAPE '!')";
             $params[':q1'] = '%' . $escaped . '%';

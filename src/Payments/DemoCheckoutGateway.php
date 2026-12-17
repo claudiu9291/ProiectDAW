@@ -5,11 +5,6 @@ namespace App\Payments;
 
 use App\Contracts\PaymentGatewayInterface;
 
-/**
- * Procesator demonstrativ, folosit doar când STRIPE_SECRET_KEY nu este setată: permite testarea
- * fluxului de comandă fără internet. Plata este considerată reușită la întoarcere.
- * Pe site-ul publicat se setează cheia Stripe de test, iar plata trece prin Stripe Checkout.
- */
 final class DemoCheckoutGateway implements PaymentGatewayInterface
 {
     public function name(): string

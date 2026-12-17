@@ -6,11 +6,6 @@ namespace App\Security;
 use App\Exceptions\TooManyRequestsException;
 use Closure;
 
-/**
- * Limitarea cererilor per adresă IP, cu fereastră glisantă: maximum 100 de cereri în 60 de secunde.
- * Cererea 101 din fereastră blochează adresa pentru 60 de secunde (HTTP 429 + Retry-After).
- * Starea fiecărei adrese este un fișier JSON mic, citit și scris sub lock exclusiv.
- */
 final class RateLimiter
 {
     private Closure $clock;
@@ -25,15 +20,11 @@ final class RateLimiter
         $this->clock = $clock ?? static fn (): float => microtime(true);
     }
 
-    /**
-     * Înregistrează o cerere de la $ip. Întoarce câte cereri mai sunt permise în fereastra curentă.
-     *
-     * @throws TooManyRequestsException dacă limita a fost depășită
-     */
+    /** @throws TooManyRequestsException when the limit is exceeded */
     public function hit(string $ip): int
     {
         if (!is_dir($this->directory) && !@mkdir($this->directory, 0775, true) && !is_dir($this->directory)) {
-            return $this->maxRequests; // fără director de stare nu blocăm utilizatorii legitimi
+            return $this->maxRequests; // without a state directory, never block legitimate users
         }
 
         $handle = fopen($this->directory . '/' . hash('sha256', $ip) . '.json', 'c+');

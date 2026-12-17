@@ -1,5 +1,3 @@
-# Pentru găzduiri unde rădăcina site-ului este folderul proiectului (nu public/):
-# totul este trimis în public/, iar codul sursă, datele și configurările nu pot fi accesate.
 Options -Indexes
 ServerSignature Off
 

@@ -5,9 +5,6 @@ namespace App\Models;
 
 use InvalidArgumentException;
 
-/**
- * Produs ecologic certificat RO-ECO: primește automat o reducere de 5%.
- */
 class BioProduct extends AbstractProduct
 {
     public const ECO_DISCOUNT = 0.05;

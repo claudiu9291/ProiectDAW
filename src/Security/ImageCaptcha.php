@@ -5,15 +5,11 @@ namespace App\Security;
 
 use App\Core\Session;
 
-/**
- * CAPTCHA generat pe server: un cod de 5 caractere desenat distorsionat, peste zgomot, într-o imagine PNG.
- * În sesiune se păstrează doar hash-ul codului; codul este valabil 5 minute și o singură încercare.
- */
 final class ImageCaptcha
 {
     public const FIELD = 'captcha';
     private const SESSION_KEY = '_captcha';
-    private const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // fără 0/O și 1/I, ușor de confundat
+    private const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, they are easy to confuse
     private const LENGTH = 5;
     private const TTL = 300;
     private const WIDTH = 180;
@@ -23,7 +19,6 @@ final class ImageCaptcha
     {
     }
 
-    /** Generează un cod nou (îl înlocuiește pe cel vechi) și îl întoarce pentru desenare. */
     public function generate(): string
     {
         $code = '';
@@ -34,7 +29,6 @@ final class ImageCaptcha
         return $code;
     }
 
-    /** Verifică răspunsul; codul este consumat la orice încercare, corectă sau nu. */
     public function verify(?string $answer): bool
     {
         $stored = $this->session->get(self::SESSION_KEY);
@@ -47,13 +41,11 @@ final class ImageCaptcha
         return strlen($answer) === self::LENGTH && hash_equals((string) $stored['hash'], $this->hash($answer));
     }
 
-    /** Desenează codul ca imagine PNG. */
     public function render(string $code): string
     {
         $image = imagecreatetruecolor(self::WIDTH, self::HEIGHT);
         imagefill($image, 0, 0, (int) imagecolorallocate($image, 246, 241, 228));
 
-        // Zgomot de fundal: puncte și linii de culori apropiate de cele ale textului.
         for ($i = 0; $i < 700; $i++) {
             $shade = random_int(120, 210);
             imagesetpixel($image, random_int(0, self::WIDTH - 1), random_int(0, self::HEIGHT - 1), (int) imagecolorallocate($image, $shade, $shade - 20, $shade - 50));
@@ -64,7 +56,6 @@ final class ImageCaptcha
                 (int) imagecolorallocate($image, random_int(60, 150), random_int(80, 150), random_int(40, 100)));
         }
 
-        // Fiecare caracter: desenat mic, mărit cu dimensiune și poziție aleatoare.
         $x = 12;
         foreach (str_split($code) as $char) {
             $glyph = imagecreatetruecolor(10, 16);
@@ -79,7 +70,6 @@ final class ImageCaptcha
             $x += $w + random_int(2, 6);
         }
 
-        // Distorsiune ondulată pe orizontală.
         $wave = imagecreatetruecolor(self::WIDTH, self::HEIGHT);
         imagefill($wave, 0, 0, (int) imagecolorallocate($wave, 246, 241, 228));
         $phase = random_int(0, 100) / 10;

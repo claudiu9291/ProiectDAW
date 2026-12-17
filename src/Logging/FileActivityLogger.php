@@ -5,15 +5,10 @@ namespace App\Logging;
 
 use App\Contracts\ActivityLoggerInterface;
 
-/**
- * Scrie fiecare acțiune ca o linie JSON în storage/logs/activity.log.
- * Fișierul poate fi consultat din /admin/jurnal sau descărcat.
- */
 final class FileActivityLogger implements ActivityLoggerInterface
 {
     public const LEVELS = ['DEBUG', 'INFO', 'WARNING', 'ERROR'];
 
-    /** Chei ale căror valori nu ajung niciodată în jurnal. */
     private const SECRET_KEYS = ['password', 'password_confirmation', 'parola', 'token'];
 
     /** @var array<string, string> */

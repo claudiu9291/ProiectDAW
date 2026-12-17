@@ -12,9 +12,6 @@ use App\Core\View;
 use App\Models\User;
 use App\Security\AuthService;
 
-/**
- * Controller de bază (moștenit de toate controllerele): acces la view, sesiune, autentificare și jurnal.
- */
 abstract class Controller
 {
     protected View $view;
@@ -62,7 +59,6 @@ abstract class Controller
         return rtrim((string) $this->container->get('baseUrl'), '/') . '/' . ltrim($path, '/');
     }
 
-    /** Redirecționare doar către căi interne (previne open redirect). */
     protected function safeNext(Request $request, string $fallback = '/'): string
     {
         $next = $request->string('next');

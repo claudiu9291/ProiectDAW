@@ -11,9 +11,6 @@ use App\Exceptions\ValidationException;
 use App\Models\Role;
 use App\Models\User;
 
-/**
- * Autentificare (parole bcrypt prin password_hash) și autorizare pe roluri.
- */
 final class AuthService
 {
     private const SESSION_KEY = '_user_id';
@@ -28,7 +25,7 @@ final class AuthService
     }
 
     /**
-     * @return int id-ul utilizatorului creat
+     * @return int id of the new user
      * @throws ValidationException
      */
     public function register(
@@ -76,7 +73,6 @@ final class AuthService
         return $userId;
     }
 
-    /** Verifică credențialele; mesajul de eroare este generic (nu dezvăluie dacă emailul există). */
     public function attempt(string $email, string $password): ?User
     {
         $user = $this->users->findByEmail(strtolower(trim($email)));
@@ -91,7 +87,7 @@ final class AuthService
 
     public function login(User $user): void
     {
-        $this->session->regenerate(); // previne session fixation
+        $this->session->regenerate(); // prevents session fixation
         $this->session->set(self::SESSION_KEY, $user->id);
         $this->cachedUser = $user;
         $this->resolved = true;
@@ -129,9 +125,7 @@ final class AuthService
         return $user;
     }
 
-    /**
-     * @throws AuthenticationException|AuthorizationException
-     */
+    /** @throws AuthenticationException|AuthorizationException */
     public function requireRole(Role ...$roles): User
     {
         $user = $this->requireUser();
@@ -155,7 +149,7 @@ final class AuthService
     public static function isStrongPassword(string $password): bool
     {
         return strlen($password) >= 8
-            && strlen($password) <= 72 // limita bcrypt
+            && strlen($password) <= 72 // bcrypt only uses the first 72 bytes
             && preg_match('/[A-Za-z]/', $password) === 1
             && preg_match('/\d/', $password) === 1;
     }

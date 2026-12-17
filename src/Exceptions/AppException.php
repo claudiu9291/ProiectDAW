@@ -5,9 +5,6 @@ namespace App\Exceptions;
 
 use RuntimeException;
 
-/**
- * Clasa de bază pentru excepțiile aplicației. Fiecare subclasă își definește codul HTTP.
- */
 abstract class AppException extends RuntimeException
 {
     protected int $statusCode = 500;

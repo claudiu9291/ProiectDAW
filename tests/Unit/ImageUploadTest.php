@@ -111,7 +111,6 @@ final class ImageUploadTest extends TestCase
 
     public function testMetadataIsRemovedByReEncoding(): void
     {
-        // Un comentariu JPEG (marcaj FF FE) inserat după antet – metadatele dispar la salvare.
         $file = $this->image('jpg', 'poza.jpg');
         $bytes = (string) file_get_contents($file['tmp_name']);
         $comment = 'Autor: date personale';
@@ -124,7 +123,6 @@ final class ImageUploadTest extends TestCase
 
     public function testLeastSignificantBitsAreNotPreserved(): void
     {
-        // Mesaj ascuns în bitul cel mai puțin semnificativ al canalului roșu (steganografie LSB într-un PNG).
         $img = imagecreatetruecolor(64, 64);
         $bits = '';
         for ($i = 0; $i < 64 * 64; $i++) {

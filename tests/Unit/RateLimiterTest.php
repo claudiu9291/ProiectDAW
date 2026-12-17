@@ -79,7 +79,7 @@ final class RateLimiterTest extends TestCase
         $limiter = $this->limiter();
         for ($i = 0; $i < 300; $i++) {
             $limiter->hit('10.0.0.1');
-            $this->now += 1.0; // 60 de cereri pe minut
+            $this->now += 1.0;
         }
         $this->assertGreaterThan(0, $limiter->hit('10.0.0.1'));
     }

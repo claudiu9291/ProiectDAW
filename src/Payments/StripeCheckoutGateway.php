@@ -8,10 +8,6 @@ use App\Exceptions\PaymentFailedException;
 use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
 
-/**
- * Plata prin Stripe Checkout: clientul introduce cardul pe pagina Stripe, datele cardului
- * nu ajung niciodată pe serverul nostru. Starea plății este citită de la Stripe, nu din URL.
- */
 final class StripeCheckoutGateway implements PaymentGatewayInterface
 {
     private StripeClient $stripe;
@@ -21,7 +17,6 @@ final class StripeCheckoutGateway implements PaymentGatewayInterface
         $this->stripe = new StripeClient($secretKey);
     }
 
-    /** Cheile secrete Stripe încep cu sk_test_ (mod test) sau sk_live_. */
     public static function isValidKey(?string $key): bool
     {
         return is_string($key) && preg_match('/^sk_(test|live)_[A-Za-z0-9]{10,}$/', $key) === 1;
@@ -50,7 +45,6 @@ final class StripeCheckoutGateway implements PaymentGatewayInterface
                 'customer_email' => $customerEmail,
                 'client_reference_id' => (string) $orderId,
                 'metadata' => ['order_id' => (string) $orderId],
-                // Stripe înlocuiește {CHECKOUT_SESSION_ID} cu id-ul sesiunii la întoarcere.
                 'success_url' => $successUrl . (str_contains($successUrl, '?') ? '&' : '?') . 'session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => $cancelUrl,
                 'expires_at' => time() + 1800,

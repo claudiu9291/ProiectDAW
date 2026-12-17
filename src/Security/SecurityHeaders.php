@@ -3,20 +3,13 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-/**
- * Antetele HTTP de securitate trimise la fiecare răspuns (nota A la Security Headers):
- * Content-Security-Policy cu nonce per cerere (fără 'unsafe-inline'), HSTS, X-Frame-Options,
- * X-Content-Type-Options, Referrer-Policy, Permissions-Policy și izolarea originii (COOP/CORP).
- */
 final class SecurityHeaders
 {
-    /** Surse externe permise: Bootstrap și Bootstrap Icons (jsDelivr), fonturile Google, Stripe Checkout. */
     private const CDN = 'https://cdn.jsdelivr.net';
     private const FONT_CSS = 'https://fonts.googleapis.com';
     private const FONT_FILES = 'https://fonts.gstatic.com';
     private const CHECKOUT = 'https://checkout.stripe.com';
 
-    /** Un nonce nou, aleator, pentru fiecare răspuns. */
     public static function nonce(): string
     {
         return base64_encode(random_bytes(18));

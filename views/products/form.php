@@ -21,7 +21,6 @@ $selectedUnit = $value('unit', $product?->getUnit() ?? 'kg');
 
     <form class="form-card" action="<?= e($this->url($action)) ?>" method="post" enctype="multipart/form-data" novalidate>
         <?= $this->csrfField() ?>
-        <!-- Limita de 12 MB este verificată de browser (JavaScript), de PHP, de Apache și de aplicație -->
         <input type="hidden" name="MAX_FILE_SIZE" value="<?= (int) $maxUploadBytes ?>">
         <div class="row g-3">
             <div class="col-12">

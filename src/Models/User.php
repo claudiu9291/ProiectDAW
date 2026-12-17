@@ -3,9 +3,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-/**
- * Utilizator autentificat (client, fermier sau administrator).
- */
 final class User
 {
     public function __construct(
@@ -53,7 +50,6 @@ final class User
         return $this->role === Role::Farmer;
     }
 
-    /** Fermierul își poate gestiona doar propriile produse; administratorul le poate gestiona pe toate. */
     public function canManageProduct(AbstractProduct $product): bool
     {
         if ($this->can('product.manage_any')) {

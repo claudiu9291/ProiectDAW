@@ -11,9 +11,6 @@ use App\Repositories\PdoLookupRepository;
 use App\Security\CsrfProtection;
 use App\Security\ImageCaptcha;
 
-/**
- * Scenarii: înregistrare, autentificare (ambele cu CAPTCHA), deconectare.
- */
 final class AuthController extends Controller
 {
     public function loginForm(Request $request): Response
@@ -120,8 +117,6 @@ final class AuthController extends Controller
         return $this->redirect('/');
     }
 
-
-    /** Imaginea CAPTCHA (un cod nou la fiecare încărcare). */
     public function captchaImage(Request $request): Response
     {
         $captcha = $this->captcha();

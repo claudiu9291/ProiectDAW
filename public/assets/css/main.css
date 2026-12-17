@@ -1,8 +1,3 @@
-/* =============================================================================
-   AgroLocal – stiluri de bază și componente (main.css)
-   Fișiere CSS ale proiectului: main.css, animations.css, responsive.css
-   ============================================================================= */
-
 :root {
     --green-900: #081c15;
     --green-800: #1b4332;
@@ -73,7 +68,6 @@ code {
     word-break: break-word;
 }
 
-/* ---------- Accesibilitate ---------- */
 .skip-link {
     position: absolute;
     top: -60px;
@@ -91,7 +85,6 @@ code {
     color: #fff;
 }
 
-/* ---------- Header ---------- */
 .site-header {
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(10px);
@@ -148,7 +141,6 @@ code {
 .role-badge.role-admin { background: #fde2e1; color: #8e1c13; }
 .role-badge.role-farmer { background: #fff1d6; color: #7a4b00; }
 
-/* ---------- Butoane ---------- */
 .btn-agro {
     background: linear-gradient(135deg, var(--green-700), var(--green-800));
     color: #fff;
@@ -196,7 +188,6 @@ code {
     filter: brightness(1.08);
 }
 
-/* ---------- Carusel ---------- */
 .hero-carousel {
     background: var(--green-900);
 }
@@ -229,7 +220,6 @@ code {
     margin-bottom: 1.4rem;
 }
 
-/* ---------- Secțiuni ---------- */
 .section {
     padding-block: 3.5rem;
 }
@@ -297,7 +287,6 @@ code {
     max-width: 880px;
 }
 
-/* ---------- Carduri caracteristici ---------- */
 .feature-card {
     background: #fff;
     border-radius: var(--radius-lg);
@@ -325,7 +314,6 @@ code {
     margin-bottom: 0;
 }
 
-/* ---------- Categorii ---------- */
 .category-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -364,7 +352,6 @@ code {
     box-shadow: var(--shadow-md);
 }
 
-/* ---------- Carduri produs ---------- */
 .product-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -507,7 +494,6 @@ code {
 .product-stock.in-stock { color: var(--green-700); }
 .product-stock.out-of-stock { color: var(--danger); }
 
-/* ---------- Detalii produs ---------- */
 .product-detail-media {
     position: relative;
     border-radius: var(--radius-lg);
@@ -573,7 +559,6 @@ code {
     font-weight: 600;
 }
 
-/* ---------- Tabele ---------- */
 .table-card {
     background: #fff;
     border-radius: var(--radius-md);
@@ -645,7 +630,6 @@ code {
     min-width: 140px;
 }
 
-/* ---------- Formulare ---------- */
 .form-card,
 .auth-card {
     background: #fff;
@@ -771,7 +755,6 @@ code {
     font-weight: 600;
 }
 
-/* ---------- Căutare și filtre ---------- */
 .search-form {
     display: flex;
     gap: 0.6rem;
@@ -838,7 +821,6 @@ code {
     color: var(--green-300);
 }
 
-/* ---------- Statistici admin ---------- */
 .stat-tile {
     display: flex;
     flex-direction: column;
@@ -862,7 +844,6 @@ code {
     color: var(--green-800);
 }
 
-/* ---------- Pași ---------- */
 .steps-section {
     background: var(--green-800);
     color: #fff;
@@ -910,7 +891,6 @@ code {
     margin-bottom: 0.8rem;
 }
 
-/* ---------- Despre ---------- */
 .about-figure figcaption {
     font-size: 0.9rem;
     color: var(--muted);
@@ -937,7 +917,6 @@ code {
     font-weight: 800;
 }
 
-/* ---------- Pagina de eroare ---------- */
 .error-page {
     text-align: center;
     max-width: 620px;
@@ -957,7 +936,6 @@ code {
     margin: 0.5rem 0;
 }
 
-/* ---------- Flash ---------- */
 .flash-stack {
     padding-top: 1rem;
 }
@@ -968,7 +946,6 @@ code {
     box-shadow: var(--shadow-sm);
 }
 
-/* ---------- Footer ---------- */
 .site-footer {
     background: var(--green-900);
     color: #cfded5;

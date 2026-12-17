@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-/** Prea multe cereri de la aceeași adresă IP într-un interval scurt (HTTP 429). */
 final class TooManyRequestsException extends AppException
 {
     protected int $statusCode = 429;

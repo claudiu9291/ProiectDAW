@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-/** Utilizatorul este autentificat, dar rolul său nu permite acțiunea. */
 final class AuthorizationException extends AppException
 {
     protected int $statusCode = 403;

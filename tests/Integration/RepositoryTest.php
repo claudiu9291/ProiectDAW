@@ -14,9 +14,6 @@ use PDO;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Teste de integrare pe o bază SQLite în memorie, creată din database/schema.sqlite.sql.
- */
 #[RequiresPhpExtension('pdo_sqlite')]
 final class RepositoryTest extends TestCase
 {
@@ -49,12 +46,10 @@ final class RepositoryTest extends TestCase
     {
         $this->assertCount(1, $this->products->search('miere'));
 
-        // Payload clasic de SQL injection: tratat ca text literal, nu ca SQL
         $this->assertSame([], $this->products->search("' OR '1'='1"));
         $this->assertSame([], $this->products->search("x'; DROP TABLE products; --"));
         $this->assertSame(5, $this->products->count(), 'Tabelul products trebuie să rămână intact.');
 
-        // Caracterele wildcard LIKE sunt escapate
         $this->assertSame([], $this->products->search('%'));
     }
 
@@ -81,7 +76,7 @@ final class RepositoryTest extends TestCase
 
     public function testProductWithOrdersIsArchivedInsteadOfDeleted(): void
     {
-        $this->assertFalse($this->products->delete(1)); // apare în comanda demo
+        $this->assertFalse($this->products->delete(1));
         $this->assertNull($this->products->findById(1));
         $this->assertNotNull($this->products->findById(1, true));
     }

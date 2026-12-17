@@ -19,9 +19,6 @@ use App\Security\ImageUpload;
 use InvalidArgumentException;
 use PDOException;
 
-/**
- * Scenarii de utilizare: vizualizare catalog, detalii produs, adăugare, editare și ștergere produs.
- */
 final class ProductController extends Controller
 {
     private const PER_PAGE = 12;
@@ -66,7 +63,6 @@ final class ProductController extends Controller
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
-            // Rezultatele căutărilor nu se indexează; paginile de categorie au propriul URL canonic.
             'noindex' => $query !== '',
             'canonical' => $this->absoluteUrl('produse') . ($category !== null ? '?categorie=' . rawurlencode($category['slug']) : ''),
             'jsonLd' => [[
@@ -299,7 +295,6 @@ final class ProductController extends Controller
         return $slug;
     }
 
-    /** Date structurate schema.org/Product (preț, stoc, producător) pentru rezultatele Google. */
     private function productSchema(AbstractProduct $product): array
     {
         return [
@@ -321,7 +316,6 @@ final class ProductController extends Controller
         ];
     }
 
-    /** Salvează fotografia trimisă (dacă există) și întoarce numele fișierului curățat. */
     private function storeImage(Request $request): ?string
     {
         $file = $request->file('image');
@@ -336,7 +330,6 @@ final class ProductController extends Controller
         return (string) $this->container->get('paths.uploads');
     }
 
-    /** Șterge doar fișiere încărcate de noi (nume aleator .jpg), niciodată imaginile demo. */
     private function deleteImage(?string $filename): void
     {
         if ($filename !== null && preg_match('/^[a-f0-9]{32}\.jpg$/', $filename)) {

@@ -5,9 +5,6 @@ namespace App\Core;
 
 use RuntimeException;
 
-/**
- * Stratul "View" din MVC: randează șabloane PHP din /views, cu escaping implicit prin e().
- */
 final class View
 {
     /** @var array<string, mixed> */
@@ -85,7 +82,6 @@ final class View
         return $this->url('assets/' . $path) . $version;
     }
 
-    /** JSON sigur pentru <script type="application/ld+json">: caracterele < > & ' " sunt codificate. */
     public function json(mixed $data): string
     {
         return (string) json_encode(
@@ -94,7 +90,6 @@ final class View
         );
     }
 
-    /** Câmpul ascuns cu tokenul CSRF, inclus în fiecare formular POST. */
     public function csrfField(): string
     {
         return '<input type="hidden" name="_csrf" value="' . e((string) ($this->shared['csrfToken'] ?? '')) . '">';
