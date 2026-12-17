@@ -20,6 +20,7 @@ Produsele **bio certificate RO-ECO** primesc automat 5% reducere.
 | 7 | Ștergere produs (arhivare dacă există comenzi) | fermier / admin | `/fermier/produse` |
 | 8 | Istoric comenzi | utilizator autentificat | `/comenzi` |
 | 9 | Administrare: statistici, schimbare roluri, toate comenzile | admin | `/admin` |
+| 10 | Jurnal de activitate (filtrare + descărcare fișier log) | admin | `/admin/jurnal` |
 
 ## Conturi demo
 
@@ -48,19 +49,20 @@ ProiectDAW/
 │   ├── Core/                  # App (kernel), Router, Request, Response, View, Session, Container, Env
 │   ├── Controllers/           # Controller (abstract) + Home, Product, Auth, Order, Admin
 │   ├── Models/                # AbstractProduct → BioProduct / TraditionalProduct, ProductFactory, User, Role, Order
-│   ├── Contracts/             # interfețe: ProductRepository, UserRepository, OrderRepository
+│   ├── Contracts/             # interfețe: ProductRepository, UserRepository, OrderRepository, ActivityLogger
 │   ├── Repositories/          # implementări PDO (prepared statements)
+│   ├── Logging/               # FileActivityLogger (jurnal în storage/logs/activity.log)
 │   ├── Security/              # AuthService
 │   └── Exceptions/            # AppException → Validation, Authentication, Authorization, NotFound, MethodNotAllowed
 ├── views/                     # șabloane (layout, partials, pagini)
 ├── database/                  # schema.sql (MySQL, 3NF) + schema.sqlite.sql
-├── storage/                   # database.sqlite (creată automat)
+├── storage/                   # database.sqlite (creată automat), logs/activity.log
 ├── tests/                     # Unit (PHPUnit) + Integration (SQLite în memorie, kernel HTTP)
 └── .github/workflows/         # ci-cd.yml (teste + build Docker)
 ```
 
 Fluxul unei cereri: `public/index.php` → `App::handle()` → sesiune → **Router** →
-verificare **rol** → Controller → Repository (PDO) → View.
+verificare **rol** → Controller → Repository (PDO) → View → jurnal de activitate.
 
 ### Baza de date (3NF)
 

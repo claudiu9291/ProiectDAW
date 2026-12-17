@@ -44,6 +44,13 @@ Fiecare criteriu din „Barem de evaluare – Proiect de dezvoltare web”, cu l
 | **02. Git** | Repository `github.com/claudiu9291/ProiectDAW`. |
 | **03. GitHub Actions** | `.github/workflows/ci-cd.yml`: lint, teste unitare și de integrare pe PHP 8.2 și 8.3, build Docker + smoke test. |
 
-## Nota 7 – Nota 10
+## Nota 7 – Monitorizare și publicare
 
-Monitorizarea și publicarea (nota 7), SEO și plățile online (nota 8) și cerințele de securitate (notele 9 și 10) sunt partea lui Rareș și urmează să fie implementate.
+| Criteriu | Implementare |
+|---|---|
+| **01. Logging în fișier, consultabil ulterior** | `src/Logging/FileActivityLogger.php` (implementează `ActivityLoggerInterface`) scrie în `storage/logs/activity.log` câte o linie JSON per acțiune: dată, nivel, acțiune, utilizator, IP, cerere și detalii. Se înregistrează autentificările (reușite și eșuate), deconectarea, înregistrarea, adăugarea/editarea/ștergerea produselor, căutările, schimbările de rol, accesul interzis (403), paginile inexistente (404), erorile și vizualizările de pagini. Parolele sunt înlocuite cu `***`. Consultare și filtrare în `/admin/jurnal`, descărcare din `/admin/jurnal/descarca` (doar administratorul). Teste: `FileActivityLoggerTest`, `HttpKernelTest`. |
+| **02. Hosting** | De făcut. |
+
+## Nota 8 – Nota 10
+
+SEO și plățile online (nota 8) și cerințele de securitate (notele 9 și 10) urmează să fie implementate.
