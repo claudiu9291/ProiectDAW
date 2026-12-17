@@ -1,0 +1,133 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Config\Database;
+use App\Core\App;
+use App\Core\Request;
+use App\Core\Response;
+use PDO;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Teste "end-to-end" ale aplicației: cereri HTTP simulate trec prin kernel (rutare, autentificare, roluri).
+ */
+#[RequiresPhpExtension('pdo_sqlite')]
+final class HttpKernelTest extends TestCase
+{
+    private string $storage;
+    private App $app;
+
+    protected function setUp(): void
+    {
+        $_SESSION = [];
+        $this->storage = sys_get_temp_dir() . '/agrolocal-app-' . bin2hex(random_bytes(4));
+        mkdir($this->storage, 0777, true);
+        putenv('STORAGE_PATH=' . $this->storage);
+
+        require_once dirname(__DIR__, 2) . '/bootstrap.php';
+        $this->app = new App(dirname(__DIR__, 2));
+        $this->app->container()->instance(PDO::class, Database::fromDsn('sqlite::memory:', null, null, dirname(__DIR__, 2) . '/database/schema.sqlite.sql'));
+    }
+
+    protected function tearDown(): void
+    {
+        putenv('STORAGE_PATH');
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->storage, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($files as $file) {
+            $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+        }
+        rmdir($this->storage);
+    }
+
+    /** @param array<string, mixed> $body */
+    private function request(string $method, string $path, array $body = [], string $ip = '127.0.0.1'): Response
+    {
+        $uri = parse_url($path);
+        parse_str($uri['query'] ?? '', $query);
+        return $this->app->handle(new Request($method, $uri['path'] ?? '/', $query, $body, [], [
+            'REMOTE_ADDR' => $ip,
+            'HTTP_HOST' => 'localhost',
+            'SCRIPT_NAME' => '/index.php',
+        ]));
+    }
+
+    public function testHomePageRendersCarousel(): void
+    {
+        $response = $this->request('GET', '/');
+
+        $this->assertSame(200, $response->status);
+        $this->assertStringContainsString('id="caruselPrincipal"', $response->body);
+        $this->assertStringContainsString('<meta name="description"', $response->body);
+    }
+
+    public function testAboutPageContainsTables(): void
+    {
+        $response = $this->request('GET', '/despre');
+
+        $this->assertSame(200, $response->status);
+        $this->assertStringContainsString('<table', $response->body);
+    }
+
+    public function testUnknownPageReturns404(): void
+    {
+        $this->assertSame(404, $this->request('GET', '/pagina-inexistenta')->status);
+    }
+
+    public function testGuestIsRedirectedToLoginForProtectedPages(): void
+    {
+        $response = $this->request('GET', '/admin');
+        $this->assertSame(302, $response->status);
+        $this->assertStringStartsWith('/autentificare', (string) $response->header('Location'));
+    }
+
+    public function testAdminCanLogInAndIsSentToDashboard(): void
+    {
+        $response = $this->request('POST', '/autentificare', ['email' => 'admin@agrolocal.ro', 'password' => 'Admin!2026']);
+
+        $this->assertSame(303, $response->status);
+        $this->assertSame('/admin', $response->header('Location'));
+        $this->assertSame(1, $_SESSION['_user_id'] ?? null);
+    }
+
+    public function testWrongPasswordIsRejected(): void
+    {
+        $response = $this->request('POST', '/autentificare', ['email' => 'admin@agrolocal.ro', 'password' => 'gresit']);
+
+        $this->assertSame(303, $response->status);
+        $this->assertStringStartsWith('/autentificare', (string) $response->header('Location'));
+        $this->assertArrayNotHasKey('_user_id', $_SESSION);
+    }
+
+    public function testCustomerCannotAccessAdminPanel(): void
+    {
+        $_SESSION['_user_id'] = 3; // Maria Popa – client
+        $this->assertSame(403, $this->request('GET', '/admin')->status);
+    }
+
+    public function testCustomerCannotAddProducts(): void
+    {
+        $_SESSION['_user_id'] = 3;
+        $this->assertSame(403, $this->request('GET', '/produse/adauga')->status);
+    }
+
+    public function testFarmerCanPublishProduct(): void
+    {
+        $_SESSION['_user_id'] = 2; // fermier
+        $response = $this->request('POST', '/produse/adauga', [
+            'name' => 'Dulceață de caise',
+            'category_id' => '1',
+            'unit' => 'buc',
+            'base_price' => '18.50',
+            'stock' => '10',
+            'eco_certificate' => '',
+            'description' => 'Făcută în casă.',
+        ]);
+
+        $this->assertSame(303, $response->status);
+        $this->assertSame('/produs/dulceata-de-caise', $response->header('Location'));
+        $this->assertSame(200, $this->request('GET', '/produs/dulceata-de-caise')->status);
+    }
+}
