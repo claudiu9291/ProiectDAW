@@ -85,6 +85,15 @@ final class View
         return $this->url('assets/' . $path) . $version;
     }
 
+    /** JSON sigur pentru <script type="application/ld+json">: caracterele < > & ' " sunt codificate. */
+    public function json(mixed $data): string
+    {
+        return (string) json_encode(
+            $data,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        );
+    }
+
     /** Câmpul ascuns cu tokenul CSRF, inclus în fiecare formular POST. */
     public function csrfField(): string
     {

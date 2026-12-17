@@ -77,6 +77,56 @@ final class HttpKernelTest extends TestCase
         $this->assertStringContainsString('<meta name="description"', $response->body);
     }
 
+    public function testPublicPagesHaveSeoTags(): void
+    {
+        $home = $this->request('GET', '/')->body;
+        $this->assertStringContainsString('<html lang="ro">', $home);
+        $this->assertStringContainsString('<meta name="robots" content="index, follow">', $home);
+        $this->assertStringContainsString('<link rel="canonical" href="http://localhost/">', $home);
+        $this->assertStringContainsString('<meta property="og:title"', $home);
+        $this->assertStringContainsString('"@type":"WebSite"', $home);
+        $this->assertSame(1, substr_count($home, '<h1'));
+
+        $product = $this->request('GET', '/produs/miere-bio-de-salcam')->body;
+        $this->assertStringContainsString('<link rel="canonical" href="http://localhost/produs/miere-bio-de-salcam">', $product);
+        $this->assertStringContainsString('"@type":"Product"', $product);
+        $this->assertStringContainsString('"priceCurrency":"RON"', $product);
+
+        $category = $this->request('GET', '/produse?categorie=legume&pagina=1')->body;
+        $this->assertStringContainsString('<link rel="canonical" href="http://localhost/produse?categorie=legume">', $category);
+    }
+
+    public function testPrivatePagesAndSearchResultsAreNotIndexed(): void
+    {
+        $this->assertStringContainsString('noindex', $this->request('GET', '/autentificare')->body);
+        $this->assertStringContainsString('noindex', $this->request('GET', '/produse?q=miere')->body);
+    }
+
+    public function testRobotsAndSitemap(): void
+    {
+        $robots = $this->request('GET', '/robots.txt');
+        $this->assertStringStartsWith('text/plain', (string) $robots->header('Content-Type'));
+        $this->assertStringContainsString('Disallow: /admin', $robots->body);
+        $this->assertStringContainsString('Sitemap: http://localhost/sitemap.xml', $robots->body);
+
+        $sitemap = $this->request('GET', '/sitemap.xml');
+        $xml = simplexml_load_string($sitemap->body);
+        $this->assertNotFalse($xml);
+        $this->assertStringContainsString('<loc>http://localhost/produs/miere-bio-de-salcam</loc>', $sitemap->body);
+        $this->assertStringNotContainsString('/admin', $sitemap->body);
+    }
+
+    public function testJsonLdCannotBreakOutOfItsScriptTag(): void
+    {
+        $_SESSION['_user_id'] = 2;
+        $this->request('POST', '/produse/adauga', [
+            'name' => 'Miere </script><script>alert(1)</script>', 'category_id' => '1', 'unit' => 'buc',
+            'base_price' => '10', 'stock' => '1', 'eco_certificate' => '', 'description' => '',
+        ]);
+        $page = $this->request('GET', '/produse')->body;
+        $this->assertStringNotContainsString('<script>alert(1)', $page);
+    }
+
     public function testAboutPageContainsTables(): void
     {
         $response = $this->request('GET', '/despre');

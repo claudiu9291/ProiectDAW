@@ -4,6 +4,7 @@
 $pageTitle = $title === 'AgroLocal – Piața online a fermierilor români' || str_starts_with((string) $title, 'AgroLocal')
     ? (string) $title
     : $title . ' | AgroLocal';
+$ogImageUrl = rtrim((string) $baseUrl, '/') . '/' . ltrim((string) $ogImage, '/');
 ?>
 <!DOCTYPE html>
 <html lang="ro">
@@ -12,9 +13,23 @@ $pageTitle = $title === 'AgroLocal – Piața online a fermierilor români' || s
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($description) ?>">
+    <meta name="robots" content="<?= $noindex ? 'noindex, nofollow' : 'index, follow' ?>">
+    <link rel="canonical" href="<?= e($canonical) ?>">
     <meta name="theme-color" content="#1b4332">
     <meta name="author" content="AgroLocal">
     <link rel="icon" href="<?= e($this->asset('img/favicon.svg')) ?>" type="image/svg+xml">
+
+    <!-- Previzualizare la distribuirea pe rețele sociale (Open Graph / Twitter) -->
+    <meta property="og:locale" content="ro_RO">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AgroLocal">
+    <meta property="og:title" content="<?= e($pageTitle) ?>">
+    <meta property="og:description" content="<?= e($description) ?>">
+    <meta property="og:url" content="<?= e($canonical) ?>">
+    <meta property="og:image" content="<?= e($ogImageUrl) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= e($pageTitle) ?>">
+    <meta name="twitter:description" content="<?= e($description) ?>">
 
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +41,9 @@ $pageTitle = $title === 'AgroLocal – Piața online a fermierilor români' || s
     <link rel="stylesheet" href="<?= e($this->asset('css/main.css')) ?>">
     <link rel="stylesheet" href="<?= e($this->asset('css/animations.css')) ?>">
     <link rel="stylesheet" href="<?= e($this->asset('css/responsive.css')) ?>">
+<?php foreach ($jsonLd as $schema): ?>
+    <script type="application/ld+json" nonce="<?= e($cspNonce) ?>"><?= $this->json($schema) ?></script>
+<?php endforeach; ?>
 </head>
 <body>
     <a class="skip-link" href="#continut">Sari la conținutul principal</a>

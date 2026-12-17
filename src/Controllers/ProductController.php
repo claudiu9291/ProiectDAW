@@ -66,7 +66,20 @@ final class ProductController extends Controller
             'total' => $total,
             'page' => $page,
             'pages' => $pages,
+            // Rezultatele căutărilor nu se indexează; paginile de categorie au propriul URL canonic.
             'noindex' => $query !== '',
+            'canonical' => $this->absoluteUrl('produse') . ($category !== null ? '?categorie=' . rawurlencode($category['slug']) : ''),
+            'jsonLd' => [[
+                '@context' => 'https://schema.org',
+                '@type' => 'ItemList',
+                'name' => $title,
+                'itemListElement' => array_map(fn (AbstractProduct $p, int $i): array => [
+                    '@type' => 'ListItem',
+                    'position' => $i + 1,
+                    'url' => $this->absoluteUrl('produs/' . $p->getSlug()),
+                    'name' => $p->getName(),
+                ], $items, array_keys($items)),
+            ]],
         ]);
     }
 
@@ -93,6 +106,16 @@ final class ProductController extends Controller
                 $this->products()->search(null, $product->getCategoryId(), 4),
                 static fn (AbstractProduct $p): bool => $p->getId() !== $product->getId()
             )),
+            'ogImage' => $product->getImagePath(),
+            'jsonLd' => [$this->productSchema($product), [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Acasă', 'item' => $this->absoluteUrl('')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Produse', 'item' => $this->absoluteUrl('produse')],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $product->getName(), 'item' => $this->absoluteUrl('produs/' . $product->getSlug())],
+                ],
+            ]],
         ]);
     }
 
@@ -274,6 +297,28 @@ final class ProductController extends Controller
             $slug = $base . '-' . $i;
         }
         return $slug;
+    }
+
+    /** Date structurate schema.org/Product (preț, stoc, producător) pentru rezultatele Google. */
+    private function productSchema(AbstractProduct $product): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $product->getName(),
+            'image' => $this->absoluteUrl($product->getImagePath()),
+            'description' => $product->getDescription() ?: $product->getName(),
+            'sku' => 'AGRO-' . $product->getId(),
+            'category' => $product->getCategoryName(),
+            'brand' => ['@type' => 'Brand', 'name' => $product->getFarmName() ?? 'AgroLocal'],
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => $this->absoluteUrl('produs/' . $product->getSlug()),
+                'price' => number_format($product->calculateFinalPrice(), 2, '.', ''),
+                'priceCurrency' => 'RON',
+                'availability' => $product->isInStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            ],
+        ];
     }
 
     /** Salvează fotografia trimisă (dacă există) și întoarce numele fișierului curățat. */

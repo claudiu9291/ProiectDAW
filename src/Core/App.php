@@ -14,6 +14,7 @@ use App\Controllers\Controller;
 use App\Controllers\HomeController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
+use App\Controllers\SeoController;
 use App\Exceptions\AppException;
 use App\Exceptions\AuthenticationException;
 use App\Exceptions\InvalidCsrfTokenException;
@@ -247,6 +248,8 @@ final class App
         $user = $auth->user();
 
         $view->share('currentUser', $user);
+        // URL canonic: adresa publică a paginii, fără parametrii de căutare sau paginare.
+        $view->share('canonical', $this->baseUrl($request) . ($request->path === '/' ? '/' : $request->path));
         $view->share('csrfToken', $this->container->get(CsrfProtection::class)->token());
         $view->share('flashes', $this->session()->pullFlashes());
         $view->share('old', $this->session()->pullOldInput());
@@ -314,8 +317,11 @@ final class App
             $view->share('flashes', []);
             $view->share('old', []);
             $view->share('title', 'AgroLocal – Piața online a fermierilor români');
-            $view->share('description', 'AgroLocal conectează fermierii români cu clienții: produse bio certificate RO-ECO și produse tradiționale, direct de la fermă, direct de la fermă.');
+            $view->share('description', 'AgroLocal conectează fermierii români cu clienții: produse bio certificate RO-ECO și produse tradiționale, direct de la fermă, cu 5% reducere pentru produsele bio.');
             $view->share('noindex', false);
+            $view->share('canonical', $baseUrl . '/');
+            $view->share('ogImage', 'uploads/default_honey.jpg');
+            $view->share('jsonLd', []);
             $view->share('appEnv', Env::get('APP_ENV', 'production'));
             return $view;
         });
@@ -357,5 +363,9 @@ final class App
         $r->post('/admin/utilizatori/{id}/rol', [AdminController::class, 'changeRole'], $admin);
         $r->get('/admin/jurnal', [AdminController::class, 'logs'], $admin);
         $r->get('/admin/jurnal/descarca', [AdminController::class, 'downloadLog'], $admin);
+
+        // SEO
+        $r->get('/robots.txt', [SeoController::class, 'robots']);
+        $r->get('/sitemap.xml', [SeoController::class, 'sitemap']);
     }
 }

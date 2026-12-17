@@ -51,6 +51,28 @@ final class HomeController extends Controller
             'slides' => $slides,
             'featured' => $products->search(null, null, 6),
             'categories' => $lookup->categories(),
+            'jsonLd' => [
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Organization',
+                    'name' => 'AgroLocal',
+                    'url' => $this->absoluteUrl(''),
+                    'logo' => $this->absoluteUrl('assets/img/favicon.svg'),
+                    'description' => 'Piață online care conectează fermierii români cu clienții.',
+                ],
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'WebSite',
+                    'name' => 'AgroLocal',
+                    'url' => $this->absoluteUrl(''),
+                    'inLanguage' => 'ro-RO',
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => $this->absoluteUrl('produse') . '?q={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+            ],
             'stats' => [
                 'products' => $products->count(),
                 'users' => $this->container->get(UserRepositoryInterface::class)->count(),
