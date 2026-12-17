@@ -1,0 +1,48 @@
+# AgroLocal – aplicație PHP/Apache + MySQL 8 (schema 3NF din database/schema.sql)
+# Pornire: docker compose up -d --build   ->   http://localhost:8000
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agrolocal_app
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      APP_ENV: development
+      APP_URL: http://localhost:8000
+      DB_DSN: mysql:host=db;port=3306;dbname=agrolocal;charset=utf8mb4
+      DB_USER: agro_user
+      DB_PASS: ${DB_PASS:-AgroPass!2026#Sec}
+    volumes:
+      # Montăm sursele pentru dezvoltare; vendor/ rămâne cel din imagine
+      - ./src:/var/www/html/src
+      - ./views:/var/www/html/views
+      - ./public:/var/www/html/public
+      - ./storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: agrolocal_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: agrolocal
+      MYSQL_USER: agro_user
+      MYSQL_PASSWORD: ${DB_PASS:-AgroPass!2026#Sec}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-RootPass!2026#Sec}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uagro_user", "-p${DB_PASS:-AgroPass!2026#Sec}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db_data:

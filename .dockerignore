@@ -1,0 +1,12 @@
+.git
+.github
+.env
+.env.local
+vendor
+node_modules
+reports
+_site
+.phpunit.cache
+storage/database.sqlite
+storage/logs/*.log
+storage/cache/ratelimit/*.json

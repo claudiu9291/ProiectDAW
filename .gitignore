@@ -1,0 +1,20 @@
+/vendor/
+/.env
+.env.local
+.phpunit.result.cache
+/.phpunit.cache/
+*.log
+.DS_Store
+Thumbs.db
+
+# Date generate la rulare (bază SQLite)
+/storage/database.sqlite
+
+# Fișiere încărcate de utilizatori (păstrăm doar imaginile demo)
+public/uploads/*
+!public/uploads/default_honey.jpg
+!public/uploads/default_tomatoes.jpg
+
+# Rapoarte locale
+/reports/
+/_site/
