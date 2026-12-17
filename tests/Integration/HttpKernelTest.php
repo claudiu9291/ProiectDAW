@@ -25,6 +25,7 @@ final class HttpKernelTest extends TestCase
         $_SESSION = [];
         $this->storage = sys_get_temp_dir() . '/agrolocal-app-' . bin2hex(random_bytes(4));
         mkdir($this->storage, 0777, true);
+        putenv('LOG_PAGE_VIEWS=false');
         putenv('STORAGE_PATH=' . $this->storage);
 
         require_once dirname(__DIR__, 2) . '/bootstrap.php';
@@ -35,6 +36,7 @@ final class HttpKernelTest extends TestCase
     protected function tearDown(): void
     {
         putenv('STORAGE_PATH');
+        putenv('LOG_PAGE_VIEWS');
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->storage, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
         foreach ($files as $file) {
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
@@ -129,5 +131,53 @@ final class HttpKernelTest extends TestCase
         $this->assertSame(303, $response->status);
         $this->assertSame('/produs/dulceata-de-caise', $response->header('Location'));
         $this->assertSame(200, $this->request('GET', '/produs/dulceata-de-caise')->status);
+    }
+
+    private function logContents(): string
+    {
+        $file = $this->storage . '/logs/activity.log';
+        return is_file($file) ? (string) file_get_contents($file) : '';
+    }
+
+    public function testLoginsAreWrittenToTheLogWithoutPasswords(): void
+    {
+        $this->request('POST', '/autentificare', ['email' => 'admin@agrolocal.ro', 'password' => 'parola-gresita']);
+        $this->request('POST', '/autentificare', ['email' => 'admin@agrolocal.ro', 'password' => 'Admin!2026']);
+
+        $log = $this->logContents();
+        $this->assertStringContainsString('"action":"LOGIN_FAILED"', $log);
+        $this->assertStringContainsString('"action":"LOGIN_SUCCESS"', $log);
+        $this->assertStringContainsString('"user":"admin@agrolocal.ro"', $log);
+        $this->assertStringNotContainsString('parola-gresita', $log);
+        $this->assertStringNotContainsString('Admin!2026', $log);
+    }
+
+    public function testDeniedAccessIsLogged(): void
+    {
+        $_SESSION['_user_id'] = 3;
+        $this->request('GET', '/admin');
+
+        $this->assertStringContainsString('"action":"ACCESS_DENIED"', $this->logContents());
+    }
+
+    public function testAdminCanReadAndDownloadTheLog(): void
+    {
+        $_SESSION['_user_id'] = 1;
+        $this->request('GET', '/pagina-inexistenta');
+
+        $page = $this->request('GET', '/admin/jurnal');
+        $this->assertSame(200, $page->status);
+        $this->assertStringContainsString('NOT_FOUND', $page->body);
+
+        $download = $this->request('GET', '/admin/jurnal/descarca');
+        $this->assertSame(200, $download->status);
+        $this->assertStringContainsString('attachment;', (string) $download->header('Content-Disposition'));
+        $this->assertStringContainsString('"action":"NOT_FOUND"', $download->body);
+    }
+
+    public function testCustomerCannotReadTheLog(): void
+    {
+        $_SESSION['_user_id'] = 3;
+        $this->assertSame(403, $this->request('GET', '/admin/jurnal')->status);
     }
 }
