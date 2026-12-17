@@ -38,7 +38,7 @@ $pageTitle = $title === 'AgroLocal – Piața online a fermierilor români' || s
 
     <?= $this->renderPartial('partials/footer') ?>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-    <script src="<?= e($this->asset('js/app.js')) ?>" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" nonce="<?= e($cspNonce) ?>"></script>
+    <script src="<?= e($this->asset('js/app.js')) ?>" nonce="<?= e($cspNonce) ?>" defer></script>
 </body>
 </html>

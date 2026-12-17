@@ -355,4 +355,32 @@ final class HttpKernelTest extends TestCase
         $this->assertStringContainsString('name="captcha"', $this->request('GET', '/autentificare')->body);
         $this->assertStringContainsString('name="captcha"', $this->request('GET', '/inregistrare')->body);
     }
+
+    public function testSecurityHeadersAreSentOnEveryResponse(): void
+    {
+        foreach (['/', '/despre', '/pagina-inexistenta'] as $path) {
+            $response = $this->request('GET', $path);
+            $csp = (string) $response->header('Content-Security-Policy');
+
+            $this->assertStringContainsString("default-src 'self'", $csp, $path);
+            $this->assertStringContainsString("frame-ancestors 'none'", $csp, $path);
+            $this->assertStringNotContainsString('unsafe-inline', $csp, $path);
+            $this->assertSame('max-age=31536000; includeSubDomains', $response->header('Strict-Transport-Security'));
+            $this->assertSame('DENY', $response->header('X-Frame-Options'));
+            $this->assertSame('nosniff', $response->header('X-Content-Type-Options'));
+            $this->assertSame('strict-origin-when-cross-origin', $response->header('Referrer-Policy'));
+            $this->assertNotNull($response->header('Permissions-Policy'));
+        }
+    }
+
+    public function testScriptsCarryThePerRequestNonce(): void
+    {
+        $response = $this->request('GET', '/');
+        preg_match("/'nonce-([^']+)'/", (string) $response->header('Content-Security-Policy'), $m);
+
+        $this->assertNotEmpty($m[1] ?? '');
+        $this->assertStringContainsString('nonce="' . $m[1] . '"', $response->body);
+        preg_match("/'nonce-([^']+)'/", (string) $this->request('GET', '/')->header('Content-Security-Policy'), $again);
+        $this->assertNotSame($m[1], $again[1]);
+    }
 }

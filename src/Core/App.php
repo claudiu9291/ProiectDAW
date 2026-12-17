@@ -29,6 +29,7 @@ use App\Security\CsrfProtection;
 use App\Security\ImageCaptcha;
 use App\Security\ImageUpload;
 use App\Security\RateLimiter;
+use App\Security\SecurityHeaders;
 use App\Exceptions\TooManyRequestsException;
 use App\Exceptions\UploadRejectedException;
 use PDO;
@@ -58,7 +59,8 @@ final class App
 
     public function handle(Request $request): Response
     {
-        $this->registerServices($request);
+        $nonce = SecurityHeaders::nonce();
+        $this->registerServices($request, $nonce);
         $this->logger()->withContext([
             'ip' => $request->ip(),
             'method' => $request->method,
@@ -79,8 +81,10 @@ final class App
             $response = $this->handleException($e, $request);
         }
 
-        foreach ($rateHeaders as $name => $value) {
-            $response->withHeader($name, $value);
+        foreach (SecurityHeaders::headers($nonce, $request->isSecure()) + $rateHeaders as $name => $value) {
+            if ($response->header($name) === null) {
+                $response->withHeader($name, $value);
+            }
         }
         return $response;
     }
@@ -261,7 +265,7 @@ final class App
         return ($request->isSecure() ? 'https' : 'http') . '://' . $request->host() . Request::detectBasePath($request->server);
     }
 
-    private function registerServices(Request $request): void
+    private function registerServices(Request $request, string $nonce): void
     {
         $c = $this->container;
         $root = $this->rootPath;
@@ -301,9 +305,10 @@ final class App
         $c->set(CsrfProtection::class, static fn (Container $c): CsrfProtection => new CsrfProtection($c->get(Session::class)));
         $c->set(AuthService::class, static fn (Container $c): AuthService => new AuthService($c->get(UserRepositoryInterface::class), $c->get(Session::class)));
         $baseUrl = $this->baseUrl($request);
-        $c->set(View::class, static function () use ($root, $basePath, $request, $baseUrl): View {
+        $c->set(View::class, static function () use ($root, $basePath, $request, $baseUrl, $nonce): View {
             $view = new View($root . '/views', $basePath, $root . '/public');
             $view->share('baseUrl', $baseUrl);
+            $view->share('cspNonce', $nonce);
             $view->share('currentPath', $request->path);
             $view->share('currentUser', null);
             $view->share('flashes', []);

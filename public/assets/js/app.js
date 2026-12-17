@@ -1,4 +1,4 @@
-/* AgroLocal – interacțiuni client */
+/* AgroLocal – interacțiuni client (fără scripturi inline, compatibil cu Content-Security-Policy) */
 (function () {
     'use strict';
 

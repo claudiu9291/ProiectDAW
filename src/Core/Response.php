@@ -45,6 +45,7 @@ final class Response
     {
         if (!headers_sent()) {
             header_remove('X-Powered-By');
+            header_remove('X-Powered-By');
             http_response_code($this->status);
             if ($this->header('Content-Type') === null) {
                 header('Content-Type: text/html; charset=UTF-8');
