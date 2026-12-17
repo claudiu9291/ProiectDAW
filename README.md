@@ -80,6 +80,12 @@ erDiagram
     products ||--o{ order_items : "apare în"
 ```
 
+Argumentare 3NF:
+
+- **1NF:** toate atributele sunt atomice (fără liste sau coloane repetitive);
+- **2NF:** singura cheie compusă (`order_items`) are atributele dependente de întreaga cheie (`unit_price` este prețul din momentul cumpărării);
+- **3NF:** nu există dependențe tranzitive: județul este în `counties` (localitate → județ), numele fermei și al categoriei se obțin prin JOIN, iar prețul final și totalul comenzii sunt calculate, nu stocate.
+
 ---
 
 ## Rulare
