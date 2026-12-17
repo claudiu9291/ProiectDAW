@@ -1,0 +1,235 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+use App\Config\Database;
+use App\Contracts\OrderRepositoryInterface;
+use App\Contracts\ProductRepositoryInterface;
+use App\Contracts\UserRepositoryInterface;
+use App\Controllers\AdminController;
+use App\Controllers\AuthController;
+use App\Controllers\Controller;
+use App\Controllers\HomeController;
+use App\Controllers\OrderController;
+use App\Controllers\ProductController;
+use App\Exceptions\AppException;
+use App\Exceptions\AuthenticationException;
+use App\Exceptions\MethodNotAllowedException;
+use App\Models\Role;
+use App\Repositories\PdoLookupRepository;
+use App\Repositories\PdoOrderRepository;
+use App\Repositories\PdoProductRepository;
+use App\Repositories\PdoUserRepository;
+use App\Security\AuthService;
+use PDO;
+use Throwable;
+
+/**
+ * Kernel-ul aplicației (Front Controller): sesiune -> rutare -> autorizare -> controller.
+ */
+final class App
+{
+    private Container $container;
+    private Router $router;
+    private string $storagePath;
+
+    public function __construct(private readonly string $rootPath)
+    {
+        $this->storagePath = rtrim(Env::get('STORAGE_PATH', $rootPath . '/storage') ?? $rootPath . '/storage', '/\\');
+        $this->container = new Container();
+        $this->router = new Router();
+        $this->registerRoutes();
+    }
+
+    public function run(): void
+    {
+        $this->handle(Request::fromGlobals())->send();
+    }
+
+    public function handle(Request $request): Response
+    {
+        $this->registerServices($request);
+
+        try {
+            Session::start($request->isSecure());
+            $this->shareViewData($request);
+
+            return $this->dispatch($request);
+        } catch (Throwable $e) {
+            return $this->handleException($e, $request);
+        }
+    }
+
+    public function container(): Container
+    {
+        return $this->container;
+    }
+
+    public function router(): Router
+    {
+        return $this->router;
+    }
+
+    private function dispatch(Request $request): Response
+    {
+        $match = $this->router->match($request->method, $request->path);
+        $options = $match['options'];
+
+        /** @var AuthService $auth */
+        $auth = $this->container->get(AuthService::class);
+        if (!empty($options['roles'])) {
+            $auth->requireRole(...$options['roles']);
+        } elseif (!empty($options['auth'])) {
+            $auth->requireUser();
+        }
+
+        [$class, $action] = $match['handler'];
+        /** @var Controller $controller */
+        $controller = new $class($this->container);
+        return $controller->{$action}($request, ...array_values($match['params']));
+    }
+
+    private function handleException(Throwable $e, Request $request): Response
+    {
+        $view = $this->container->get(View::class);
+
+        if ($e instanceof AuthenticationException) {
+            $this->session()->flash('warning', $e->getMessage());
+            $next = $request->method === 'GET' ? '?next=' . rawurlencode($request->path) : '';
+            return Response::redirect($view->url('/autentificare') . $next);
+        }
+
+        if ($e instanceof AppException) {
+            $response = $this->renderError($e->getStatusCode(), $e->getTitle(), $e->getMessage());
+            if ($e instanceof MethodNotAllowedException) {
+                $response->withHeader('Allow', implode(', ', $e->getAllowed()));
+            }
+            return $response;
+        }
+
+        error_log('[AgroLocal] ' . $e::class . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+        $message = Env::bool('APP_DEBUG') ? $e->getMessage() : 'A apărut o eroare neașteptată. Te rugăm să încerci din nou.';
+        return $this->renderError(500, 'Eroare internă', $message);
+    }
+
+    private function renderError(int $status, string $title, string $message): Response
+    {
+        try {
+            $html = $this->container->get(View::class)->render('errors/error', [
+                'title' => $title,
+                'description' => $message,
+                'noindex' => true,
+                'status' => $status,
+                'message' => $message,
+            ]);
+        } catch (Throwable) {
+            $html = '<!DOCTYPE html><html lang="ro"><head><meta charset="UTF-8"><title>' . e($title) . '</title></head><body><h1>'
+                . e($status . ' – ' . $title) . '</h1><p>' . e($message) . '</p></body></html>';
+        }
+        return new Response($html, $status);
+    }
+
+    private function session(): Session
+    {
+        return $this->container->get(Session::class);
+    }
+
+    private function shareViewData(Request $request): void
+    {
+        $view = $this->container->get(View::class);
+        $auth = $this->container->get(AuthService::class);
+        $user = $auth->user();
+
+        $view->share('currentUser', $user);
+        $view->share('flashes', $this->session()->pullFlashes());
+        $view->share('old', $this->session()->pullOldInput());
+    }
+
+    public function baseUrl(Request $request): string
+    {
+        $configured = Env::get('APP_URL');
+        if ($configured !== null && filter_var($configured, FILTER_VALIDATE_URL)) {
+            return rtrim($configured, '/');
+        }
+        return ($request->isSecure() ? 'https' : 'http') . '://' . $request->host() . Request::detectBasePath($request->server);
+    }
+
+    private function registerServices(Request $request): void
+    {
+        $c = $this->container;
+        $root = $this->rootPath;
+        $storage = $this->storagePath;
+        $basePath = Request::detectBasePath($request->server);
+
+        $c->instance(Request::class, $request);
+        $c->instance('baseUrl', $this->baseUrl($request));
+        $c->instance('paths.public', $root . '/public');
+        $c->instance('paths.uploads', Env::get('UPLOADS_PATH', $root . '/public/uploads'));
+
+        // Servicii fără stare per cerere: create o singură dată (și pot fi înlocuite în teste).
+        $persistent = static function (string $id, callable $factory) use ($c): void {
+            if (!$c->has($id)) {
+                $c->set($id, $factory);
+            }
+        };
+        $persistent(PDO::class, static fn (): PDO => Database::connect($root));
+        $persistent(ProductRepositoryInterface::class, static fn (Container $c): PdoProductRepository => new PdoProductRepository($c->get(PDO::class)));
+        $persistent(UserRepositoryInterface::class, static fn (Container $c): PdoUserRepository => new PdoUserRepository($c->get(PDO::class)));
+        $persistent(OrderRepositoryInterface::class, static fn (Container $c): PdoOrderRepository => new PdoOrderRepository($c->get(PDO::class)));
+        $persistent(PdoLookupRepository::class, static fn (Container $c): PdoLookupRepository => new PdoLookupRepository($c->get(PDO::class)));
+
+        // Servicii legate de cererea curentă: recreate la fiecare cerere.
+        $c->set(Session::class, static fn (): Session => new Session());
+        $c->set(AuthService::class, static fn (Container $c): AuthService => new AuthService($c->get(UserRepositoryInterface::class), $c->get(Session::class)));
+        $baseUrl = $this->baseUrl($request);
+        $c->set(View::class, static function () use ($root, $basePath, $request, $baseUrl): View {
+            $view = new View($root . '/views', $basePath, $root . '/public');
+            $view->share('baseUrl', $baseUrl);
+            $view->share('currentPath', $request->path);
+            $view->share('currentUser', null);
+            $view->share('flashes', []);
+            $view->share('old', []);
+            $view->share('title', 'AgroLocal – Piața online a fermierilor români');
+            $view->share('description', 'AgroLocal conectează fermierii români cu clienții: produse bio certificate RO-ECO și produse tradiționale, direct de la fermă, direct de la fermă.');
+            $view->share('noindex', false);
+            $view->share('appEnv', Env::get('APP_ENV', 'production'));
+            return $view;
+        });
+    }
+
+    private function registerRoutes(): void
+    {
+        $r = $this->router;
+        $sellers = ['roles' => [Role::Farmer, Role::Admin]];
+        $admin = ['roles' => [Role::Admin]];
+
+        // Pagini publice
+        $r->get('/', [HomeController::class, 'index']);
+        $r->get('/despre', [HomeController::class, 'about']);
+        $r->get('/produse', [ProductController::class, 'index']);
+        $r->get('/produs/{slug}', [ProductController::class, 'show']);
+
+        // Autentificare
+        $r->get('/autentificare', [AuthController::class, 'loginForm']);
+        $r->post('/autentificare', [AuthController::class, 'login']);
+        $r->get('/inregistrare', [AuthController::class, 'registerForm']);
+        $r->post('/inregistrare', [AuthController::class, 'register']);
+        $r->post('/deconectare', [AuthController::class, 'logout']);
+
+        // Gestionare produse (fermier / administrator)
+        $r->get('/fermier/produse', [ProductController::class, 'mine'], $sellers);
+        $r->get('/produse/adauga', [ProductController::class, 'create'], $sellers);
+        $r->post('/produse/adauga', [ProductController::class, 'store'], $sellers);
+        $r->get('/produse/{id}/editare', [ProductController::class, 'edit'], $sellers);
+        $r->post('/produse/{id}/editare', [ProductController::class, 'update'], $sellers);
+        $r->post('/produse/{id}/stergere', [ProductController::class, 'destroy'], $sellers);
+
+        // Comenzi
+        $r->get('/comenzi', [OrderController::class, 'index'], ['auth' => true]);
+
+        // Administrare
+        $r->get('/admin', [AdminController::class, 'dashboard'], $admin);
+        $r->post('/admin/utilizatori/{id}/rol', [AdminController::class, 'changeRole'], $admin);
+    }
+}
