@@ -15,10 +15,6 @@ use PDO;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Fluxul complet de cumpărare: comandă -> pagina de plată -> confirmare verificată pe server -> stoc.
- * Fără cheie Stripe se folosește procesatorul demonstrativ; Stripe este înlocuit în teste printr-un dublu.
- */
 #[RequiresPhpExtension('pdo_sqlite')]
 final class CheckoutTest extends TestCase
 {
@@ -75,7 +71,6 @@ final class CheckoutTest extends TestCase
         return (int) $this->pdo->query('SELECT MAX(id) FROM orders')->fetchColumn();
     }
 
-    /** Clientul cumpără 2 kg de roșii; întoarce adresa de întoarcere de la plată. */
     private function buyTomatoes(int $quantity = 2): string
     {
         $_SESSION['_user_id'] = 3;

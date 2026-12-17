@@ -7,9 +7,6 @@ use App\Contracts\UserRepositoryInterface;
 use App\Models\Role;
 use App\Models\User;
 
-/**
- * Dublură de test (fake) pentru UserRepositoryInterface – permite testarea AuthService fără bază de date.
- */
 final class InMemoryUserRepository implements UserRepositoryInterface
 {
     /** @var array<int, User> */

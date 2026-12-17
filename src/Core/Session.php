@@ -3,15 +3,11 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Wrapper peste $_SESSION: cookie securizat, mesaje flash, valori vechi din formulare.
- */
 final class Session
 {
     public static function start(bool $secure): void
     {
         if (PHP_SAPI === 'cli') {
-            // În testele automate nu există cookie-uri HTTP; folosim doar tabloul $_SESSION.
             if (!isset($_SESSION) || !is_array($_SESSION)) {
                 $_SESSION = [];
             }

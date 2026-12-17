@@ -3,9 +3,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-/**
- * Comandă plasată de un utilizator. Totalul este calculat din linii (nu este stocat redundant – 3NF).
- */
 final class Order
 {
     public const STATUS_LABELS = [
@@ -14,9 +11,7 @@ final class Order
         'cancelled' => 'Anulată',
     ];
 
-    /**
-     * @param list<array{product_id:int, product_name:string, slug:string, quantity:int, unit_price:float}> $items
-     */
+    /** @param list<array{product_id:int, product_name:string, slug:string, quantity:int, unit_price:float}> $items */
     public function __construct(
         public readonly int $id,
         public readonly int $userId,

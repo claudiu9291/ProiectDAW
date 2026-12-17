@@ -1,5 +1,3 @@
-# AgroLocal – aplicație PHP/Apache + MySQL 8 (schema 3NF din database/schema.sql)
-# Pornire: docker compose up -d --build   ->   http://localhost:8000
 services:
   app:
     build:
@@ -15,11 +13,9 @@ services:
       DB_DSN: mysql:host=db;port=3306;dbname=agrolocal;charset=utf8mb4
       DB_USER: agro_user
       DB_PASS: ${DB_PASS:-AgroPass!2026#Sec}
-      # Cheile Stripe de test se citesc din fișierul .env (STRIPE_SECRET_KEY=sk_test_...)
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     volumes:
-      # Montăm sursele pentru dezvoltare; vendor/ rămâne cel din imagine
       - ./src:/var/www/html/src
       - ./views:/var/www/html/views
       - ./public:/var/www/html/public

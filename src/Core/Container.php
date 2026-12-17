@@ -5,9 +5,6 @@ namespace App\Core;
 
 use RuntimeException;
 
-/**
- * Container minimal de dependențe (Dependency Injection): serviciile sunt create leneș, o singură dată.
- */
 final class Container
 {
     /** @var array<string, callable(Container): mixed> */

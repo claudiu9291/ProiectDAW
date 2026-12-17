@@ -40,9 +40,6 @@ use App\Exceptions\UploadRejectedException;
 use PDO;
 use Throwable;
 
-/**
- * Kernel-ul aplicației (Front Controller): limitare cereri -> sesiune -> rutare -> CSRF -> autorizare -> controller -> jurnal.
- */
 final class App
 {
     private Container $container;
@@ -211,10 +208,6 @@ final class App
         return new Response($html, $status);
     }
 
-    /**
-     * Dacă cererea depășește post_max_size, PHP golește $_POST și $_FILES (inclusiv tokenul CSRF).
-     * Afișăm atunci motivul real: fișierul este prea mare.
-     */
     private function rejectOversizedPost(Request $request): void
     {
         $length = (int) ($request->server['CONTENT_LENGTH'] ?? 0);
@@ -223,7 +216,6 @@ final class App
         }
     }
 
-    /** Pagina de unde a venit cererea, doar dacă este pe același site (fără open redirect). */
     private function sameSiteReferer(Request $request): ?string
     {
         $referer = (string) $request->header('Referer');
@@ -252,7 +244,6 @@ final class App
         $user = $auth->user();
 
         $view->share('currentUser', $user);
-        // URL canonic: adresa publică a paginii, fără parametrii de căutare sau paginare.
         $view->share('canonical', $this->baseUrl($request) . ($request->path === '/' ? '/' : $request->path));
         $view->share('csrfToken', $this->container->get(CsrfProtection::class)->token());
         $view->share('flashes', $this->session()->pullFlashes());
@@ -284,7 +275,6 @@ final class App
         $c->instance('paths.public', $root . '/public');
         $c->instance('paths.uploads', Env::get('UPLOADS_PATH', $root . '/public/uploads'));
 
-        // Servicii fără stare per cerere: create o singură dată (și pot fi înlocuite în teste).
         $persistent = static function (string $id, callable $factory) use ($c): void {
             if (!$c->has($id)) {
                 $c->set($id, $factory);
@@ -307,7 +297,6 @@ final class App
         $persistent(ImageUpload::class, static fn (): ImageUpload => new ImageUpload(PHP_SAPI !== 'cli'));
         $persistent(PdoLookupRepository::class, static fn (Container $c): PdoLookupRepository => new PdoLookupRepository($c->get(PDO::class)));
 
-        // Servicii legate de cererea curentă: recreate la fiecare cerere.
         $c->set(Session::class, static fn (): Session => new Session());
         $c->set(ActivityLoggerInterface::class, static fn (): FileActivityLogger => new FileActivityLogger(
             Env::get('LOG_FILE', $storage . '/logs/activity.log') ?? $storage . '/logs/activity.log'
@@ -341,13 +330,11 @@ final class App
         $sellers = ['roles' => [Role::Farmer, Role::Admin]];
         $admin = ['roles' => [Role::Admin]];
 
-        // Pagini publice
         $r->get('/', [HomeController::class, 'index']);
         $r->get('/despre', [HomeController::class, 'about']);
         $r->get('/produse', [ProductController::class, 'index']);
         $r->get('/produs/{slug}', [ProductController::class, 'show']);
 
-        // Autentificare
         $r->get('/autentificare', [AuthController::class, 'loginForm']);
         $r->post('/autentificare', [AuthController::class, 'login']);
         $r->get('/inregistrare', [AuthController::class, 'registerForm']);
@@ -355,7 +342,6 @@ final class App
         $r->post('/deconectare', [AuthController::class, 'logout']);
         $r->get('/captcha.png', [AuthController::class, 'captchaImage']);
 
-        // Gestionare produse (fermier / administrator)
         $r->get('/fermier/produse', [ProductController::class, 'mine'], $sellers);
         $r->get('/produse/adauga', [ProductController::class, 'create'], $sellers);
         $r->post('/produse/adauga', [ProductController::class, 'store'], $sellers);
@@ -363,20 +349,17 @@ final class App
         $r->post('/produse/{id}/editare', [ProductController::class, 'update'], $sellers);
         $r->post('/produse/{id}/stergere', [ProductController::class, 'destroy'], $sellers);
 
-        // Comenzi și plăți online
         $r->post('/checkout', [CheckoutController::class, 'create'], ['auth' => true]);
         $r->get('/checkout/succes', [CheckoutController::class, 'success'], ['auth' => true]);
         $r->get('/checkout/anulat', [CheckoutController::class, 'cancel'], ['auth' => true]);
         $r->post('/stripe/webhook', [CheckoutController::class, 'webhook'], ['csrf' => false]);
         $r->get('/comenzi', [OrderController::class, 'index'], ['auth' => true]);
 
-        // Administrare
         $r->get('/admin', [AdminController::class, 'dashboard'], $admin);
         $r->post('/admin/utilizatori/{id}/rol', [AdminController::class, 'changeRole'], $admin);
         $r->get('/admin/jurnal', [AdminController::class, 'logs'], $admin);
         $r->get('/admin/jurnal/descarca', [AdminController::class, 'downloadLog'], $admin);
 
-        // SEO
         $r->get('/robots.txt', [SeoController::class, 'robots']);
         $r->get('/sitemap.xml', [SeoController::class, 'sitemap']);
     }

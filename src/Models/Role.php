@@ -3,9 +3,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-/**
- * Rolurile utilizatorilor și drepturile asociate (autorizare pe bază de roluri – RBAC).
- */
 enum Role: string
 {
     case Customer = 'customer';

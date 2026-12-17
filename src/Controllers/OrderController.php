@@ -7,9 +7,6 @@ use App\Contracts\OrderRepositoryInterface;
 use App\Core\Request;
 use App\Core\Response;
 
-/**
- * Scenariu: istoricul comenzilor utilizatorului autentificat.
- */
 final class OrderController extends Controller
 {
     public function index(Request $request): Response

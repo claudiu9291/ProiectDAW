@@ -5,18 +5,6 @@ namespace App\Security;
 
 use App\Exceptions\UploadRejectedException;
 
-/**
- * Încărcarea securizată a fotografiilor de produs.
- *
- * 1. Dimensiune: maximum 12 MB (verificat și de PHP, Apache și JavaScript).
- * 2. Extensii aprobate: doar .jpg, .jpeg, .png, o singură extensie (poza.php.jpg este respinsă).
- * 3. Tipul real al fișierului (citit din conținut cu finfo) trebuie să corespundă extensiei.
- * 4. Anti-steganografie: se resping fișierele care ascund alt conținut (cod PHP/JS, arhive,
- *    executabile, date lipite după sfârșitul imaginii), apoi imaginea este redesenată cu GD și
- *    salvată ca JPEG nou. Recompresia elimină metadatele (EXIF, comentarii) și distruge datele
- *    ascunse în biții cei mai puțin semnificativi ai pixelilor.
- * 5. Numele salvat este aleator; numele trimis de utilizator nu este folosit niciodată.
- */
 final class ImageUpload
 {
     public const MAX_BYTES = 12 * 1024 * 1024;
@@ -24,10 +12,6 @@ final class ImageUpload
     private const MAX_PIXELS = 40_000_000;
     private const JPEG_QUALITY = 85;
 
-    /**
-     * Semnături care nu au ce căuta într-o fotografie. Sunt destul de lungi încât să nu apară
-     * întâmplător în datele comprimate ale unei poze reale.
-     */
     private const TEXT_SIGNATURES = ['<?php' => 'cod PHP', '<script' => 'cod JavaScript', '<html' => 'cod HTML'];
     private const BINARY_SIGNATURES = [
         "PK\x03\x04\x14\x00" => 'o arhivă ZIP', "PK\x03\x04\x0A\x00" => 'o arhivă ZIP',
@@ -36,16 +20,12 @@ final class ImageUpload
         'This program cannot be run in DOS mode' => 'un executabil Windows',
     ];
 
-    /** @param bool $requireHttpUpload false doar în teste (fișierele nu vin printr-o cerere HTTP reală). */
+    /** @param bool $requireHttpUpload false only in tests (files do not come from a real HTTP upload) */
     public function __construct(private readonly bool $requireHttpUpload = true)
     {
     }
 
-    /**
-     * Verifică fișierul din $_FILES și îl salvează curățat în $directory. Întoarce numele noului fișier.
-     *
-     * @param array{name?:string, tmp_name?:string, error?:int, size?:int} $file
-     */
+    /** @param array{name?:string, tmp_name?:string, error?:int, size?:int} $file */
     public function store(array $file, string $directory): string
     {
         $path = $this->validate($file);
@@ -67,7 +47,7 @@ final class ImageUpload
 
     /**
      * @param array{name?:string, tmp_name?:string, error?:int, size?:int} $file
-     * @return string calea fișierului temporar, verificat
+     * @return string path of the checked temporary file
      */
     public function validate(array $file): string
     {
@@ -144,14 +124,12 @@ final class ImageUpload
         }
     }
 
-    /** Poziția de după marcajul de sfârșit JPEG (FF D9). */
     private function jpegEnd(string $bytes): ?int
     {
         $pos = strrpos($bytes, "\xFF\xD9");
         return $pos === false ? null : $pos + 2;
     }
 
-    /** Poziția de după blocul IEND al unui PNG (lungime + tip + CRC). */
     private function pngEnd(string $bytes): ?int
     {
         $pos = strpos($bytes, 'IEND');
@@ -173,7 +151,6 @@ final class ImageUpload
             throw new UploadRejectedException('Fișierul nu este o imagine validă.');
         }
 
-        // Redesenăm pixelii pe o pânză nouă (fundal alb pentru zonele transparente ale PNG-urilor).
         $width = imagesx($source);
         $height = imagesy($source);
         $clean = imagecreatetruecolor($width, $height);

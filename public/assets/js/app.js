@@ -1,11 +1,8 @@
-/* AgroLocal – interacțiuni client (fără scripturi inline, compatibil cu Content-Security-Policy) */
 (function () {
     'use strict';
 
     document.documentElement.classList.add('js');
 
-    // 0. Verificarea fotografiei înainte de trimitere: extensie aprobată și maximum 12 MB
-    //    (doar pentru confort; serverul verifică oricum tot)
     document.querySelectorAll('input[type="file"][data-max-bytes]').forEach(function (input) {
         var feedback = document.getElementById('upload-feedback');
         var preview = document.getElementById('image-preview');
@@ -42,7 +39,6 @@
         });
     });
 
-    // 0b. Cod CAPTCHA nou la cerere (fără reîncărcarea paginii)
     document.querySelectorAll('[data-captcha-refresh]').forEach(function (button) {
         button.addEventListener('click', function () {
             var image = document.getElementById(button.dataset.captchaRefresh);
@@ -52,7 +48,6 @@
         });
     });
 
-    // 1. Confirmare înainte de acțiuni ireversibile (ștergere)
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             if (!window.confirm(form.dataset.confirm)) {
@@ -61,7 +56,6 @@
         });
     });
 
-    // 2. Previzualizare preț final (reducere 5% dacă există certificat RO-ECO)
     var priceInput = document.getElementById('base_price');
     var certInput = document.getElementById('eco_certificate');
     var pricePreview = document.getElementById('previzualizare-pret');
@@ -83,7 +77,6 @@
         updatePrice();
     }
 
-    // 3. Câmpurile de fermier apar doar dacă este ales rolul „Fermier”
     var farmerFields = document.getElementById('campuri-fermier');
     if (farmerFields) {
         var farmName = document.getElementById('farm_name');
@@ -96,7 +89,6 @@
         });
     }
 
-    // 4. Animație la derulare (reveal)
     var revealItems = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
         var observer = new IntersectionObserver(function (entries) {

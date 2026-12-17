@@ -15,14 +15,6 @@ use Stripe\Exception\SignatureVerificationException;
 use Stripe\Webhook;
 use UnexpectedValueException;
 
-/**
- * Cumpărarea unui produs cu plată online:
- * 1. POST /checkout: comanda este creată „în așteptare”, clientul este trimis la pagina de plată Stripe;
- * 2. GET /checkout/succes: plata este verificată la Stripe (nu ne bazăm pe URL), comanda devine „plătită”
- *    și stocul scade;
- * 3. POST /stripe/webhook: Stripe confirmă plata și direct serverului (semnătură verificată), pentru cazul
- *    în care clientul închide pagina înainte de întoarcere.
- */
 final class CheckoutController extends Controller
 {
     private const MAX_QUANTITY = 20;
@@ -105,7 +97,6 @@ final class CheckoutController extends Controller
         return $this->redirect('/comenzi');
     }
 
-    /** Notificarea trimisă de Stripe după plată; acceptată doar cu semnătura corectă. */
     public function webhook(Request $request): Response
     {
         $secret = (string) Env::get('STRIPE_WEBHOOK_SECRET', '');

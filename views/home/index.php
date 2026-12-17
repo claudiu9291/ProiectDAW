@@ -6,7 +6,6 @@
 /** @var array{products:int, users:int} $stats */
 $categoryIcons = ['miere-apicultura' => 'flower1', 'legume' => 'basket2', 'fructe' => 'apple', 'lactate' => 'cup-straw', 'oua' => 'egg'];
 ?>
-<!-- Carusel de imagini (Bootstrap Carousel): autoplay, indicatori, controale, pauză la hover -->
 <section class="hero-carousel" aria-label="Prezentare AgroLocal">
     <div id="caruselPrincipal" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
         <div class="carousel-indicators">

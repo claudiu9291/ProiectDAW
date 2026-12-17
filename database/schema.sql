@@ -1,15 +1,3 @@
--- =============================================================================
--- AgroLocal – schema relațională MySQL 8 / MariaDB 10.4+ – a treia formă normală (3NF)
--- Încărcată automat de containerul MySQL din docker-compose.yml.
--- Varianta SQLite echivalentă (folosită implicit și în teste): database/schema.sqlite.sql
---
--- Argumentare 3NF:
---  * 1NF: toate atributele sunt atomice (fără liste/coloane repetitive);
---  * 2NF: singura cheie compusă (order_items) are atributele dependente de întreaga cheie;
---  * 3NF: nu există dependențe tranzitive – județul este în `counties` (localitate -> județ),
---         numele fermei/categoriei se obțin prin JOIN, prețul final și totalul comenzii sunt calculate,
---         nu stocate.
--- =============================================================================
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS order_items, orders, products, eco_certificates, categories, farmers, users, localities, counties;
@@ -122,9 +110,6 @@ CREATE TABLE order_items (
     CONSTRAINT fk_items_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- Date demonstrative (conturile demo sunt documentate în README.md)
--- =============================================================================
 INSERT INTO counties (id, name) VALUES (1, 'Brașov'), (2, 'Dâmbovița'), (3, 'Cluj'), (4, 'Vrancea');
 INSERT INTO localities (id, county_id, name) VALUES
     (1, 1, 'Hărman'), (2, 1, 'Moieciu'), (3, 1, 'Brașov'),

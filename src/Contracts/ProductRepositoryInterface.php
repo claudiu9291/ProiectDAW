@@ -5,9 +5,6 @@ namespace App\Contracts;
 
 use App\Models\AbstractProduct;
 
-/**
- * Repository pattern: controllerele lucrează cu această interfață, nu direct cu SQL.
- */
 interface ProductRepositoryInterface
 {
     /** @return list<AbstractProduct> */
@@ -22,10 +19,8 @@ interface ProductRepositoryInterface
     /** @return list<AbstractProduct> */
     public function findByFarmer(?int $farmerId): array;
 
-    /** Inserează sau actualizează produsul; returnează id-ul. */
     public function save(AbstractProduct $product): int;
 
-    /** Șterge produsul; dacă are comenzi asociate îl arhivează. Returnează true la ștergere definitivă. */
     public function delete(int $id): bool;
 
     public function slugExists(string $slug, ?int $exceptId = null): bool;

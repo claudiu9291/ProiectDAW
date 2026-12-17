@@ -5,9 +5,6 @@ namespace App\Repositories;
 
 use PDO;
 
-/**
- * Date de referință: categorii, județe și localități.
- */
 final class PdoLookupRepository
 {
     public function __construct(private readonly PDO $pdo)

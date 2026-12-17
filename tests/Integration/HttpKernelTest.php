@@ -14,9 +14,6 @@ use PDO;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Teste "end-to-end" ale aplicației: cereri HTTP simulate trec prin kernel (rutare, autentificare, roluri).
- */
 #[RequiresPhpExtension('pdo_sqlite')]
 final class HttpKernelTest extends TestCase
 {
@@ -167,7 +164,7 @@ final class HttpKernelTest extends TestCase
 
     public function testCustomerCannotAccessAdminPanel(): void
     {
-        $_SESSION['_user_id'] = 3; // Maria Popa – client
+        $_SESSION['_user_id'] = 3;
         $this->assertSame(403, $this->request('GET', '/admin')->status);
     }
 
@@ -179,7 +176,7 @@ final class HttpKernelTest extends TestCase
 
     public function testFarmerCanPublishProduct(): void
     {
-        $_SESSION['_user_id'] = 2; // fermier
+        $_SESSION['_user_id'] = 2;
         $response = $this->request('POST', '/produse/adauga', [
             'name' => 'Dulceață de caise',
             'category_id' => '1',
@@ -357,7 +354,6 @@ final class HttpKernelTest extends TestCase
         $this->assertSame('60', $blocked->header('Retry-After'));
         $this->assertStringContainsString('"action":"RATE_LIMITED"', $this->logContents());
 
-        // Alte adrese IP nu sunt afectate.
         $this->assertSame(200, $this->request('GET', '/despre', [], '198.51.100.8')->status);
     }
 

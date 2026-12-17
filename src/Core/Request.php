@@ -3,9 +3,6 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-/**
- * Încapsulează cererea HTTP (în loc de acces direct la superglobale în controllere).
- */
 final class Request
 {
     private ?string $rawBody;
@@ -47,12 +44,7 @@ final class Request
         return $path === '/index.php' ? '/' : $path;
     }
 
-    /**
-     * Calculează prefixul URL când aplicația rulează într-un subdirector
-     * (ex: găzduire partajată unde public/ nu este DocumentRoot).
-     *
-     * @param array<string, mixed> $server
-     */
+    /** @param array<string, mixed> $server */
     public static function detectBasePath(array $server): string
     {
         $script = str_replace('\\', '/', (string) ($server['SCRIPT_NAME'] ?? ''));
@@ -94,8 +86,6 @@ final class Request
 
     public function ip(): string
     {
-        // În spatele unui proxy de încredere (ex. Render), IP-ul clientului este primul din X-Forwarded-For.
-        // Opțiunea este activată explicit (TRUST_PROXY=true), altfel antetul ar putea fi falsificat.
         if (Env::bool('TRUST_PROXY')) {
             $first = trim(explode(',', (string) ($this->server['HTTP_X_FORWARDED_FOR'] ?? ''))[0]);
             if (filter_var($first, FILTER_VALIDATE_IP) !== false) {
@@ -120,7 +110,6 @@ final class Request
     public function host(): string
     {
         $host = (string) ($this->server['HTTP_HOST'] ?? 'localhost');
-        // Acceptăm doar caractere valide pentru host (protecție Host header injection)
         return preg_match('/^[A-Za-z0-9.\-]+(:\d+)?$/', $host) ? $host : 'localhost';
     }
 

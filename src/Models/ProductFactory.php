@@ -3,14 +3,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-/**
- * Factory: construiește tipul corect de produs (Bio / Tradițional) din date brute.
- */
 final class ProductFactory
 {
-    /**
-     * Creează un produs nou din datele unui formular (fără id).
-     */
     public static function create(string $name, float $basePrice, int $stock, ?string $ecoCertificate): AbstractProduct
     {
         $ecoCertificate = $ecoCertificate !== null ? trim($ecoCertificate) : '';
@@ -19,11 +13,7 @@ final class ProductFactory
             : new TraditionalProduct($name, $basePrice, $stock);
     }
 
-    /**
-     * Hidratează un produs dintr-un rând returnat de baza de date.
-     *
-     * @param array<string, mixed> $row
-     */
+    /** @param array<string, mixed> $row */
     public static function fromRow(array $row): AbstractProduct
     {
         $product = self::create(

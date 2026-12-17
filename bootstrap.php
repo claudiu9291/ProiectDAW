@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/*
- * Punctul de pornire al aplicației AgroLocal (folosit de public/index.php și de teste).
- */
-
 use App\Core\App;
 use App\Core\Env;
 
@@ -12,7 +8,6 @@ if (is_file(__DIR__ . '/vendor/autoload.php')) {
     require_once __DIR__ . '/vendor/autoload.php';
 }
 
-// Autoloader PSR-4 de rezervă: aplicația pornește și fără `composer install`.
 spl_autoload_register(static function (string $class): void {
     $prefix = 'App\\';
     if (!str_starts_with($class, $prefix)) {

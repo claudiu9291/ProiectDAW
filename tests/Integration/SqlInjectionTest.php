@@ -15,10 +15,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Atacuri SQL injection trimise prin cereri HTTP reale: login, căutare și parametri de rută.
- * Toate interogările folosesc prepared statements, deci datele utilizatorului nu devin niciodată cod SQL.
- */
 #[RequiresPhpExtension('pdo_sqlite')]
 final class SqlInjectionTest extends TestCase
 {

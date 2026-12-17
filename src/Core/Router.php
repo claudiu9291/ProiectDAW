@@ -6,10 +6,6 @@ namespace App\Core;
 use App\Exceptions\MethodNotAllowedException;
 use App\Exceptions\NotFoundException;
 
-/**
- * Router simplu: asociază (metodă HTTP, cale) => [Controller, acțiune].
- * Opțiuni per rută: 'auth' => true, 'roles' => [Role...], 'csrf' => false (doar pentru webhook-uri externe).
- */
 final class Router
 {
     /** @var list<array{method:string, pattern:string, regex:string, handler:array{0:class-string,1:string}, options:array<string,mixed>}> */

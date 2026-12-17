@@ -8,12 +8,8 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Repositories\PdoLookupRepository;
 
-/**
- * robots.txt și sitemap.xml, generate din baza de date (paginile publice și toate produsele active).
- */
 final class SeoController extends Controller
 {
-    /** Pagini private: nu au ce căuta în rezultatele motoarelor de căutare. */
     private const PRIVATE_PATHS = ['/admin', '/fermier/', '/comenzi', '/checkout', '/autentificare', '/inregistrare', '/produse/adauga', '/captcha.png'];
 
     public function robots(Request $request): Response

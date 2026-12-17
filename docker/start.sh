@@ -1,6 +1,4 @@
 #!/bin/sh
-# Pornire container: Apache ascultă pe portul primit de la platforma de hosting (Render setează PORT),
-# implicit 80 pentru rularea locală.
 set -e
 PORT="${PORT:-80}"
 sed -ri "s/^Listen [0-9]+$/Listen ${PORT}/" /etc/apache2/ports.conf

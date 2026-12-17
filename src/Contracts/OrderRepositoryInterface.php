@@ -7,9 +7,7 @@ use App\Models\Order;
 
 interface OrderRepositoryInterface
 {
-    /**
-     * @param list<array{product_id:int, quantity:int, unit_price:float}> $items
-     */
+    /** @param list<array{product_id:int, quantity:int, unit_price:float}> $items */
     public function create(int $userId, array $items, string $paymentProvider): int;
 
     public function setPaymentReference(int $orderId, string $reference): void;
@@ -18,7 +16,6 @@ interface OrderRepositoryInterface
 
     public function findByReference(string $reference): ?Order;
 
-    /** Marchează comanda ca plătită și scade stocul (idempotent). Returnează true dacă starea s-a schimbat. */
     public function markPaid(int $orderId): bool;
 
     public function markCancelled(int $orderId): bool;

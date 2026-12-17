@@ -75,7 +75,7 @@ final class PdoOrderRepository implements OrderRepositoryInterface
 
             if ($stmt->rowCount() !== 1) {
                 $this->pdo->rollBack();
-                return false; // deja procesată (ex: webhook + redirect) – idempotent
+                return false; // already paid (webhook and redirect both confirm it), keeps this idempotent
             }
 
             $items = $this->pdo->prepare('SELECT product_id, quantity FROM order_items WHERE order_id = :id');
@@ -131,8 +131,6 @@ final class PdoOrderRepository implements OrderRepositoryInterface
     }
 
     /**
-     * Încarcă liniile tuturor comenzilor cu o singură interogare (evită problema N+1).
-     *
      * @param list<array<string, mixed>> $rows
      * @return list<Order>
      */

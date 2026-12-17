@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
-/** Cererea POST nu conține tokenul CSRF al sesiunii (formular expirat sau cerere falsificată). */
 final class InvalidCsrfTokenException extends AppException
 {
     protected int $statusCode = 419;

@@ -2,9 +2,6 @@
 declare(strict_types=1);
 
 if (!function_exists('e')) {
-    /**
-     * Escaping HTML (protecție XSS) – se folosește la afișarea ORICĂREI valori în șabloane.
-     */
     function e(mixed $value): string
     {
         if ($value === null) {
