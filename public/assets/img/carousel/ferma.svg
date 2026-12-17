@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Fermă românească la răsărit">
+  <defs>
+    <linearGradient id="cer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6c177"/>
+      <stop offset="0.55" stop-color="#f9e2b6"/>
+      <stop offset="1" stop-color="#e8f3e9"/>
+    </linearGradient>
+    <linearGradient id="deal1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#52b788"/>
+      <stop offset="1" stop-color="#2d6a4f"/>
+    </linearGradient>
+    <linearGradient id="deal2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#40916c"/>
+      <stop offset="1" stop-color="#1b4332"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#cer)"/>
+  <circle cx="930" cy="190" r="70" fill="#fff4d6"/>
+  <circle cx="930" cy="190" r="110" fill="#fff4d6" opacity="0.35"/>
+  <path d="M0 330 C200 250 380 300 560 270 S900 220 1200 280 V600 H0z" fill="#95d5b2"/>
+  <path d="M0 390 C180 330 420 380 620 350 S1000 320 1200 360 V600 H0z" fill="url(#deal1)"/>
+  <path d="M0 470 C260 420 520 460 760 440 S1050 420 1200 450 V600 H0z" fill="#e9a23b" opacity="0.9"/>
+  <g stroke="#c98a2a" stroke-width="3" opacity="0.6">
+    <path d="M40 500 L200 470"/><path d="M60 530 L260 495"/><path d="M90 560 L330 520"/>
+    <path d="M820 470 L1060 450"/><path d="M800 505 L1100 480"/><path d="M780 540 L1160 512"/>
+  </g>
+  <path d="M0 520 C300 490 600 540 900 515 S1150 500 1200 505 V600 H0z" fill="url(#deal2)"/>
+  <g transform="translate(420 285)">
+    <rect x="0" y="40" width="170" height="95" fill="#fffaf0"/>
+    <path d="M-15 45 L85 -15 L185 45z" fill="#9c4221"/>
+    <rect x="30" y="70" width="34" height="34" fill="#74c69d"/>
+    <rect x="106" y="80" width="34" height="55" fill="#7b4a26"/>
+    <rect x="125" y="-5" width="18" height="34" fill="#7b4a26"/>
+  </g>
+  <g transform="translate(640 300)">
+    <rect x="0" y="30" width="130" height="95" fill="#b23a2a"/>
+    <path d="M-10 35 L65 -20 L140 35z" fill="#7f1d1d"/>
+    <path d="M40 125 V70 H90 V125" fill="#fff" opacity="0.85"/>
+    <path d="M40 70 L90 125 M90 70 L40 125" stroke="#b23a2a" stroke-width="5"/>
+  </g>
+  <rect x="215" y="350" width="10" height="40" fill="#6b4226"/>
+  <circle cx="220" cy="335" r="34" fill="#2d6a4f"/>
+  <circle cx="208" cy="328" r="5" fill="#d62828"/><circle cx="232" cy="342" r="5" fill="#d62828"/><circle cx="222" cy="318" r="5" fill="#d62828"/>
+  <rect x="300" y="365" width="10" height="38" fill="#6b4226"/>
+  <circle cx="305" cy="350" r="30" fill="#40916c"/>
+  <circle cx="295" cy="345" r="5" fill="#d62828"/><circle cx="316" cy="356" r="5" fill="#d62828"/>
+  <rect x="125" y="370" width="10" height="36" fill="#6b4226"/>
+  <circle cx="130" cy="356" r="28" fill="#2d6a4f"/>
+  <circle cx="122" cy="350" r="5" fill="#d62828"/><circle cx="140" cy="362" r="5" fill="#d62828"/>
+  <g transform="translate(860 380)">
+    <rect x="0" y="0" width="46" height="40" rx="4" fill="#f4d35e"/><rect x="-4" y="-6" width="54" height="8" fill="#9c6644"/>
+    <rect x="70" y="8" width="46" height="40" rx="4" fill="#f4d35e"/><rect x="66" y="2" width="54" height="8" fill="#9c6644"/>
+    <rect x="18" y="26" width="10" height="5" fill="#5a3e1b"/><rect x="88" y="34" width="10" height="5" fill="#5a3e1b"/>
+  </g>
+  <path d="M980 430 C980 380 1100 380 1100 430 z" fill="#e3f2fd" opacity="0.85" stroke="#90a4ae" stroke-width="3"/>
+  <g fill="none" stroke="#fffaf0" stroke-width="3" opacity="0.8">
+    <path d="M150 140 q15 -12 30 0 q15 -12 30 0"/>
+    <path d="M250 110 q12 -10 24 0 q12 -10 24 0"/>
+  </g>
+</svg>

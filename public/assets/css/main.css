@@ -1,0 +1,1025 @@
+/* =============================================================================
+   AgroLocal – stiluri de bază și componente (main.css)
+   Fișiere CSS ale proiectului: main.css, animations.css, responsive.css
+   ============================================================================= */
+
+:root {
+    --green-900: #081c15;
+    --green-800: #1b4332;
+    --green-700: #2d6a4f;
+    --green-500: #40916c;
+    --green-300: #74c69d;
+    --green-100: #d8f3dc;
+    --cream: #fbfaf5;
+    --sand: #f3efe2;
+    --ink: #1f2933;
+    --muted: #5c6670;
+    --honey: #e9a23b;
+    --danger: #c0392b;
+    --stripe: #635bff;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --shadow-sm: 0 2px 8px rgba(8, 28, 21, 0.06);
+    --shadow-md: 0 14px 32px -12px rgba(27, 67, 50, 0.22);
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background-color: var(--cream);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.site-main {
+    flex: 1 0 auto;
+}
+
+a {
+    color: var(--green-700);
+    text-underline-offset: 3px;
+}
+
+a:hover,
+a:focus {
+    color: var(--green-800);
+}
+
+:focus-visible {
+    outline: 3px solid var(--honey);
+    outline-offset: 2px;
+}
+
+h1, h2, h3,
+.page-title,
+.section-title {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+}
+
+code {
+    color: #8a3b12;
+    word-break: break-word;
+}
+
+/* ---------- Accesibilitate ---------- */
+.skip-link {
+    position: absolute;
+    top: -60px;
+    left: 1rem;
+    z-index: 2000;
+    padding: 0.6rem 1rem;
+    background: var(--green-800);
+    color: #fff;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 0;
+    color: #fff;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(27, 67, 50, 0.08);
+    box-shadow: var(--shadow-sm);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+}
+
+.brand-name {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.45rem;
+    color: var(--green-800);
+}
+
+.navbar .nav-link {
+    font-weight: 600;
+    color: var(--ink);
+    border-radius: 10px;
+    padding-inline: 0.8rem !important;
+}
+
+.navbar .nav-link.active,
+.navbar .nav-link:hover {
+    color: var(--green-700);
+    background-color: var(--green-100);
+}
+
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.role-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--green-100);
+    color: var(--green-800);
+}
+
+.role-badge.role-admin { background: #fde2e1; color: #8e1c13; }
+.role-badge.role-farmer { background: #fff1d6; color: #7a4b00; }
+
+/* ---------- Butoane ---------- */
+.btn-agro {
+    background: linear-gradient(135deg, var(--green-700), var(--green-800));
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-agro:hover,
+.btn-agro:focus {
+    color: #fff;
+    background: linear-gradient(135deg, var(--green-500), var(--green-700));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(45, 106, 79, 0.3);
+}
+
+.btn-outline-agro {
+    border: 2px solid var(--green-700);
+    color: var(--green-700);
+    font-weight: 600;
+    border-radius: 12px;
+    background: transparent;
+}
+
+.btn-outline-agro:hover,
+.btn-outline-agro:focus {
+    background: var(--green-700);
+    color: #fff;
+}
+
+.btn-stripe {
+    background: linear-gradient(135deg, var(--stripe), #4f46e5);
+    color: #fff;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    padding: 0.7rem 1.2rem;
+    box-shadow: 0 6px 16px rgba(99, 91, 255, 0.28);
+}
+
+.btn-stripe:hover,
+.btn-stripe:focus {
+    color: #fff;
+    filter: brightness(1.08);
+}
+
+/* ---------- Carusel ---------- */
+.hero-carousel {
+    background: var(--green-900);
+}
+
+.carousel-img {
+    width: 100%;
+    height: 560px;
+    object-fit: cover;
+    filter: brightness(0.62);
+}
+
+.carousel-caption {
+    bottom: 18%;
+    text-align: left;
+    max-width: 640px;
+    left: 8%;
+    right: auto;
+}
+
+.carousel-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.carousel-text {
+    font-size: 1.2rem;
+    color: #f1f5f2;
+    margin-bottom: 1.4rem;
+}
+
+/* ---------- Secțiuni ---------- */
+.section {
+    padding-block: 3.5rem;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green-800);
+    margin-bottom: 1.4rem;
+}
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.6rem;
+}
+
+.section-head .section-title {
+    margin-bottom: 0;
+}
+
+.link-arrow {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.link-arrow i {
+    transition: transform 0.2s ease;
+    display: inline-block;
+}
+
+.link-arrow:hover i {
+    transform: translateX(4px);
+}
+
+.page-hero {
+    background: radial-gradient(circle at 15% 20%, #eef8f1 0%, var(--cream) 70%);
+    border-bottom: 1px solid rgba(27, 67, 50, 0.08);
+    padding-block: 3rem 2.5rem;
+}
+
+.page-title {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--green-800);
+}
+
+.page-title-sm {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--green-800);
+    margin-bottom: 0.5rem;
+}
+
+.page-lead {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 680px;
+}
+
+.narrow {
+    max-width: 880px;
+}
+
+/* ---------- Carduri caracteristici ---------- */
+.feature-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 1.6rem 1.2rem;
+    height: 100%;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm);
+}
+
+.feature-icon {
+    font-size: 2.2rem;
+    color: var(--green-500);
+}
+
+.feature-title {
+    font-family: var(--font-sans);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-top: 0.6rem;
+}
+
+.feature-text {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+/* ---------- Categorii ---------- */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+}
+
+.category-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 1.4rem 0.8rem;
+    background: #fff;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(27, 67, 50, 0.1);
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 700;
+    text-align: center;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.category-tile i {
+    font-size: 2rem;
+    color: var(--green-700);
+}
+
+.category-tile small {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.category-tile:hover {
+    transform: translateY(-4px);
+    border-color: var(--green-300);
+    box-shadow: var(--shadow-md);
+}
+
+/* ---------- Carduri produs ---------- */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.6rem;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.35s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
+}
+
+.product-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--sand);
+}
+
+.product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.product-card:hover .product-img {
+    transform: scale(1.06);
+}
+
+.badge-eco,
+.badge-traditional {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.badge-eco {
+    background: rgba(8, 28, 21, 0.85);
+    color: var(--green-300);
+}
+
+.badge-traditional {
+    background: rgba(255, 248, 230, 0.95);
+    color: #7a4b00;
+}
+
+.product-body {
+    padding: 1.2rem 1.3rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.product-meta {
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+}
+
+.product-title {
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+}
+
+.product-title a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.product-title a:hover {
+    color: var(--green-700);
+    text-decoration: underline;
+}
+
+.product-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+}
+
+.price-old {
+    text-decoration: line-through;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-right: 0.35rem;
+}
+
+.price-final {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--green-800);
+}
+
+.price-final.price-lg {
+    font-size: 2rem;
+}
+
+.price-unit {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.discount-pill {
+    background: #fde8e6;
+    color: var(--danger);
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.product-stock {
+    font-size: 0.88rem;
+    margin: 0.6rem 0 0;
+}
+
+.product-stock.in-stock { color: var(--green-700); }
+.product-stock.out-of-stock { color: var(--danger); }
+
+/* ---------- Detalii produs ---------- */
+.product-detail-media {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    background: var(--sand);
+}
+
+.product-detail-media img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.product-detail-title {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--green-800);
+}
+
+.product-farm {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.price-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    border-block: 1px solid rgba(0, 0, 0, 0.07);
+    margin-block: 1rem;
+}
+
+.product-description {
+    color: #3a444d;
+}
+
+.buy-box,
+.manage-box {
+    background: #fff;
+    border: 1px solid rgba(27, 67, 50, 0.12);
+    border-radius: var(--radius-md);
+    padding: 1.2rem;
+    margin-block: 1rem;
+}
+
+.manage-box {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    background: var(--sand);
+}
+
+.qty-input {
+    max-width: 110px;
+}
+
+.spec-table th {
+    width: 40%;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* ---------- Tabele ---------- */
+.table-card {
+    background: #fff;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-sm);
+    padding: 0.4rem 0.8rem;
+}
+
+.table-agro caption {
+    caption-side: bottom;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding-inline: 0.5rem;
+}
+
+.table-agro thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green-800);
+    border-bottom: 2px solid var(--green-100);
+    white-space: nowrap;
+}
+
+.table-agro tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table-agro tbody tr:hover {
+    background-color: #f6fbf7;
+}
+
+.table-thumb {
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.table-actions {
+    display: inline-flex;
+    gap: 0.4rem;
+}
+
+.order-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+.log-table {
+    font-size: 0.85rem;
+}
+
+.log-context {
+    font-size: 0.78rem;
+    display: inline-block;
+    max-width: 420px;
+}
+
+.role-form {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.role-form .form-select {
+    min-width: 140px;
+}
+
+/* ---------- Formulare ---------- */
+.form-card,
+.auth-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-md);
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 0.2rem rgba(64, 145, 108, 0.2);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.6rem;
+}
+
+.price-preview {
+    background: var(--green-100);
+    color: var(--green-800);
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    padding: 0.7rem 1rem;
+}
+
+.upload-feedback {
+    font-size: 0.9rem;
+    margin-top: 0.4rem;
+    font-weight: 600;
+}
+
+.upload-feedback.is-error { color: var(--danger); }
+.upload-feedback.is-ok { color: var(--green-700); }
+
+.current-image {
+    margin-top: 0.8rem;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+}
+
+.auth-card-wide {
+    max-width: 720px;
+}
+
+.captcha-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.captcha-img {
+    border-radius: 10px;
+    border: 1px solid rgba(27, 67, 50, 0.2);
+    background: #f1f8f4;
+}
+
+.role-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+.role-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    border: 2px solid rgba(27, 67, 50, 0.15);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-weight: 700;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.role-option i {
+    font-size: 1.6rem;
+    color: var(--green-700);
+}
+
+.role-option small {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.btn-check:checked + .role-option {
+    border-color: var(--green-700);
+    background: var(--green-100);
+}
+
+.btn-check:focus-visible + .role-option {
+    outline: 3px solid var(--honey);
+}
+
+.demo-accounts {
+    margin-top: 1.4rem;
+    padding: 0.8rem 1rem;
+    background: var(--sand);
+    border-radius: var(--radius-md);
+}
+
+.demo-accounts summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* ---------- Căutare și filtre ---------- */
+.search-form {
+    display: flex;
+    gap: 0.6rem;
+    max-width: 640px;
+    margin-top: 1.2rem;
+}
+
+.category-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+}
+
+.pill {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(27, 67, 50, 0.18);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+
+.pill:hover,
+.pill.active {
+    background: var(--green-700);
+    border-color: var(--green-700);
+    color: #fff;
+}
+
+.pill-count {
+    opacity: 0.7;
+    font-weight: 500;
+}
+
+.results-count {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #fff;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: #fff;
+    border-radius: var(--radius-lg);
+    border: 1px dashed rgba(27, 67, 50, 0.25);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: var(--green-300);
+}
+
+/* ---------- Statistici admin ---------- */
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 1.2rem;
+    border-left: 5px solid var(--green-500);
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--green-800);
+}
+
+/* ---------- Pași ---------- */
+.steps-section {
+    background: var(--green-800);
+    color: #fff;
+}
+
+.steps-section .section-title {
+    color: #fff;
+}
+
+.steps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.step {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-lg);
+    padding: 1.6rem;
+}
+
+.step h3 {
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.step p {
+    color: #d9e7df;
+    margin: 0;
+}
+
+.step-number {
+    display: inline-grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--honey);
+    color: var(--green-900);
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+}
+
+/* ---------- Despre ---------- */
+.about-figure figcaption {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    text-align: center;
+}
+
+.check-list {
+    list-style: none;
+    padding: 0;
+}
+
+.check-list li {
+    padding-left: 1.8rem;
+    position: relative;
+    margin-bottom: 0.6rem;
+}
+
+.check-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--green-500);
+    font-weight: 800;
+}
+
+/* ---------- Pagina de eroare ---------- */
+.error-page {
+    text-align: center;
+    max-width: 620px;
+}
+
+.error-icon {
+    font-size: 4rem;
+    color: var(--green-500);
+    display: inline-block;
+}
+
+.error-code {
+    font-size: 4.5rem;
+    font-weight: 800;
+    color: var(--green-800);
+    line-height: 1;
+    margin: 0.5rem 0;
+}
+
+/* ---------- Flash ---------- */
+.flash-stack {
+    padding-top: 1rem;
+}
+
+.flash-message {
+    border: none;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+    background: var(--green-900);
+    color: #cfded5;
+    padding: 3rem 0 1.5rem;
+    margin-top: 2rem;
+}
+
+.footer-brand {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--green-300);
+}
+
+.footer-title {
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+}
+
+.footer-text {
+    font-size: 0.92rem;
+}
+
+.footer-links,
+.footer-badges {
+    list-style: none;
+    padding: 0;
+    font-size: 0.92rem;
+}
+
+.footer-links li,
+.footer-badges li {
+    margin-bottom: 0.45rem;
+}
+
+.footer-links a {
+    color: #e3efe8;
+}
+
+.footer-links a:hover {
+    color: var(--green-300);
+}
+
+.footer-copy {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    margin-top: 2rem;
+    padding-top: 1.2rem;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-bottom: 0;
+}

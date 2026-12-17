@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Brânză de burduf">
+  <defs>
+    <radialGradient id="f" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#f3f7f0"/><stop offset="1" stop-color="#d7e3d1"/></radialGradient>
+    <linearGradient id="coaja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d5a2b"/><stop offset="1" stop-color="#5b3517"/></linearGradient>
+    <linearGradient id="miez" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e1"/><stop offset="1" stop-color="#f3e2b3"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#f)"/>
+  <ellipse cx="400" cy="480" rx="290" ry="45" fill="#6b4f2a" opacity="0.2"/>
+  <rect x="140" y="430" width="520" height="40" rx="10" fill="#c49a6c"/>
+  <rect x="140" y="430" width="520" height="12" rx="6" fill="#d9b48a"/>
+  <path d="M230 430 C200 360 220 250 330 215 C420 190 520 220 560 290 C590 340 585 400 560 430z" fill="url(#coaja)"/>
+  <g stroke="#3e2410" stroke-width="4" opacity="0.5" fill="none">
+    <path d="M260 400 C270 330 300 270 360 245"/>
+    <path d="M320 420 C330 340 380 270 450 250"/>
+    <path d="M400 425 C420 350 470 300 530 300"/>
+  </g>
+  <path d="M470 430 L640 430 L560 330 z" fill="url(#miez)" stroke="#e0c98f" stroke-width="3"/>
+  <circle cx="560" cy="400" r="9" fill="#eedaa6"/><circle cx="590" cy="415" r="6" fill="#eedaa6"/><circle cx="530" cy="415" r="5" fill="#eedaa6"/>
+  <g transform="translate(150 190)">
+    <path d="M0 80 L30 0 L60 80z" fill="#2d6a4f"/>
+    <path d="M10 120 L30 50 L50 120z" fill="#40916c"/>
+    <rect x="26" y="115" width="8" height="25" fill="#6b4226"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Mere Ionatan">
+  <defs>
+    <radialGradient id="fundal" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#fdf6e3"/><stop offset="1" stop-color="#e9dcc0"/></radialGradient>
+    <radialGradient id="mar" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ff6b5b"/><stop offset="0.6" stop-color="#c81d25"/><stop offset="1" stop-color="#7a0c12"/></radialGradient>
+    <radialGradient id="mar2" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffb347"/><stop offset="0.5" stop-color="#e2492f"/><stop offset="1" stop-color="#8f1d14"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#fundal)"/>
+  <ellipse cx="400" cy="500" rx="300" ry="40" fill="#8d6e4a" opacity="0.25"/>
+  <path d="M120 470 Q400 560 680 470 L640 520 Q400 600 160 520z" fill="#a47148"/>
+  <path d="M120 470 Q400 420 680 470 Q400 520 120 470z" fill="#7b5233"/>
+  <path d="M300 300 C220 250 160 330 190 410 C215 480 285 490 300 470 C315 490 385 480 410 410 C440 330 380 250 300 300z" fill="url(#mar)"/>
+  <path d="M300 300 C300 270 305 250 318 235" stroke="#5a3a1e" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M318 245 C350 215 395 225 400 240 C370 260 340 262 318 245z" fill="#40916c"/>
+  <ellipse cx="245" cy="350" rx="18" ry="30" fill="#fff" opacity="0.25" transform="rotate(-20 245 350)"/>
+  <path d="M500 280 C420 230 360 310 390 390 C415 460 485 470 500 450 C515 470 585 460 610 390 C640 310 580 230 500 280z" fill="url(#mar2)"/>
+  <path d="M500 280 C498 252 505 232 520 218" stroke="#5a3a1e" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M520 228 C548 200 590 210 596 224 C566 244 540 246 520 228z" fill="#52b788"/>
+  <ellipse cx="445" cy="330" rx="18" ry="30" fill="#fff" opacity="0.25" transform="rotate(-20 445 330)"/>
+  <path d="M400 380 C340 345 295 405 318 465 C336 515 390 522 400 507 C410 522 464 515 482 465 C505 405 460 345 400 380z" fill="url(#mar)"/>
+  <path d="M400 380 C400 360 404 345 414 335" stroke="#5a3a1e" stroke-width="8" fill="none" stroke-linecap="round"/>
+</svg>

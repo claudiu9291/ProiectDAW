@@ -1,0 +1,189 @@
+/* =============================================================================
+   AgroLocal – design responsive (responsive.css)
+   Breakpoint-uri: desktop mare (>= 1400px), laptop/tabletă landscape (<= 1199px),
+   tabletă (<= 991px), telefon (<= 575px)
+   ============================================================================= */
+
+/* Ecrane foarte late */
+@media (min-width: 1400px) {
+    .carousel-img {
+        height: 640px;
+    }
+
+    .product-grid {
+        gap: 2rem;
+    }
+}
+
+/* Laptop mic / tabletă orizontală */
+@media (max-width: 1199.98px) {
+    .carousel-title {
+        font-size: 2.5rem;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Tabletă */
+@media (max-width: 991.98px) {
+    .navbar-collapse {
+        padding-block: 1rem;
+        border-top: 1px solid rgba(27, 67, 50, 0.08);
+        margin-top: 0.6rem;
+    }
+
+    .carousel-img {
+        height: 440px;
+    }
+
+    .carousel-caption {
+        left: 6%;
+        right: 6%;
+        bottom: 14%;
+    }
+
+    .carousel-title {
+        font-size: 2.1rem;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+    }
+
+    .page-title {
+        font-size: 2.3rem;
+    }
+
+    .product-detail-title {
+        font-size: 2rem;
+    }
+
+    .section {
+        padding-block: 2.6rem;
+    }
+}
+
+/* Telefon */
+@media (max-width: 575.98px) {
+    body {
+        font-size: 0.97rem;
+    }
+
+    .brand-name {
+        font-size: 1.25rem;
+    }
+
+    .carousel-img {
+        height: 380px;
+    }
+
+    .carousel-caption {
+        bottom: 12%;
+        text-align: center;
+    }
+
+    .carousel-title {
+        font-size: 1.6rem;
+    }
+
+    .carousel-text {
+        font-size: 1rem;
+    }
+
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 12%;
+    }
+
+    .product-grid,
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section {
+        padding-block: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.6rem;
+    }
+
+    .page-title {
+        font-size: 1.9rem;
+    }
+
+    .page-title-sm {
+        font-size: 1.7rem;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .form-card,
+    .auth-card {
+        padding: 1.3rem;
+        border-radius: var(--radius-md);
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+
+    .role-options {
+        grid-template-columns: 1fr;
+    }
+
+    .price-final.price-lg {
+        font-size: 1.6rem;
+    }
+
+    .table-card {
+        padding: 0.2rem 0.4rem;
+    }
+
+    .filter-bar > div {
+        flex: 1 1 100%;
+    }
+
+    .error-code {
+        font-size: 3.4rem;
+    }
+}
+
+/* Orientare peisaj pe telefoane: caruselul nu ocupă tot ecranul */
+@media (max-height: 480px) and (orientation: landscape) {
+    .carousel-img {
+        height: 300px;
+    }
+}
+
+/* Versiune pentru imprimare: fără navigare și elemente interactive */
+@media print {
+    .site-header,
+    .site-footer,
+    .carousel-control-prev,
+    .carousel-control-next,
+    .buy-box,
+    .manage-box {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+}

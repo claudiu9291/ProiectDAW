@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AgroLocal">
+  <rect width="64" height="64" rx="16" fill="#1b4332"/>
+  <path d="M32 50c0-14 6-24 18-30-2 14-8 24-18 30z" fill="#74c69d"/>
+  <path d="M32 50c0-12-5-20-16-25 1 12 7 21 16 25z" fill="#40916c"/>
+  <path d="M32 52V26" stroke="#d8f3dc" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="18" r="6" fill="#e9a23b"/>
+</svg>

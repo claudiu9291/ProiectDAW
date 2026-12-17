@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ouă de țară">
+  <defs>
+    <radialGradient id="f" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efe1c6"/></radialGradient>
+    <radialGradient id="ou" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff3e0"/><stop offset="0.7" stop-color="#e2b48a"/><stop offset="1" stop-color="#b07d52"/></radialGradient>
+    <radialGradient id="ou2" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffffff"/><stop offset="0.75" stop-color="#efe6da"/><stop offset="1" stop-color="#cdbfae"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#f)"/>
+  <ellipse cx="400" cy="470" rx="300" ry="50" fill="#7b5b3a" opacity="0.2"/>
+  <path d="M130 360 Q400 300 670 360 L630 470 Q400 520 170 470z" fill="#c9a26b"/>
+  <g stroke="#a67c45" stroke-width="5" fill="none" opacity="0.8">
+    <path d="M150 380 Q400 330 650 380"/><path d="M160 410 Q400 360 640 410"/><path d="M168 440 Q400 395 632 440"/>
+    <path d="M200 360 L215 470"/><path d="M280 345 L290 485"/><path d="M360 338 L364 495"/><path d="M440 338 L436 495"/><path d="M520 345 L510 485"/><path d="M600 360 L585 470"/>
+  </g>
+  <ellipse cx="300" cy="320" rx="58" ry="74" fill="url(#ou)"/>
+  <ellipse cx="410" cy="300" rx="60" ry="78" fill="url(#ou2)"/>
+  <ellipse cx="520" cy="322" rx="56" ry="72" fill="url(#ou)"/>
+  <ellipse cx="360" cy="360" rx="54" ry="68" fill="url(#ou2)"/>
+  <ellipse cx="465" cy="362" rx="55" ry="70" fill="url(#ou)"/>
+  <path d="M640 210 q20 -30 40 0 q-20 10 -40 0z" fill="#e9a23b"/>
+  <path d="M150 220 q15 -22 30 0 q-15 8 -30 0z" fill="#e9a23b" opacity="0.7"/>
+</svg>
