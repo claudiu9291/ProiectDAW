@@ -25,7 +25,8 @@ final class HttpKernelTest extends TestCase
     {
         $_SESSION = [];
         $this->storage = sys_get_temp_dir() . '/agrolocal-app-' . bin2hex(random_bytes(4));
-        mkdir($this->storage, 0777, true);
+        mkdir($this->storage . '/uploads', 0777, true);
+        putenv('UPLOADS_PATH=' . $this->storage . '/uploads');
         putenv('LOG_PAGE_VIEWS=false');
         putenv('STORAGE_PATH=' . $this->storage);
 
@@ -37,6 +38,7 @@ final class HttpKernelTest extends TestCase
     protected function tearDown(): void
     {
         putenv('STORAGE_PATH');
+        putenv('UPLOADS_PATH');
         putenv('LOG_PAGE_VIEWS');
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->storage, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
         foreach ($files as $file) {
@@ -46,7 +48,7 @@ final class HttpKernelTest extends TestCase
     }
 
     /** @param array<string, mixed> $body */
-    private function request(string $method, string $path, array $body = [], string $ip = '127.0.0.1', bool $withCsrf = true, array $server = []): Response
+    private function request(string $method, string $path, array $body = [], string $ip = '127.0.0.1', bool $withCsrf = true, array $server = [], array $files = []): Response
     {
         if ($method === 'POST' && $withCsrf) {
             $_SESSION[CsrfProtection::SESSION_KEY] ??= bin2hex(random_bytes(32));
@@ -54,7 +56,7 @@ final class HttpKernelTest extends TestCase
         }
         $uri = parse_url($path);
         parse_str($uri['query'] ?? '', $query);
-        return $this->app->handle(new Request($method, $uri['path'] ?? '/', $query, $body, [], [
+        return $this->app->handle(new Request($method, $uri['path'] ?? '/', $query, $body, $files, [
             'REMOTE_ADDR' => $ip,
             'HTTP_HOST' => 'localhost',
             'SCRIPT_NAME' => '/index.php',
@@ -237,5 +239,55 @@ final class HttpKernelTest extends TestCase
         $this->assertSame(200, $page->status);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $page->body);
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $page->body);
+    }
+
+    /** @return array{name:string, tmp_name:string, error:int, size:int} */
+    private function uploadedFile(string $name, string $append = ''): array
+    {
+        $img = imagecreatetruecolor(20, 20);
+        $path = tempnam($this->storage, 'up');
+        imagejpeg($img, $path);
+        imagedestroy($img);
+        file_put_contents($path, $append, FILE_APPEND);
+        return ['name' => $name, 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => (int) filesize($path)];
+    }
+
+    /** @return array<string, string> */
+    private function productForm(string $name): array
+    {
+        return ['name' => $name, 'category_id' => '1', 'unit' => 'buc', 'base_price' => '20', 'stock' => '5', 'eco_certificate' => '', 'description' => ''];
+    }
+
+    #[\PHPUnit\Framework\Attributes\RequiresPhpExtension('gd')]
+    public function testFarmerCanUploadAProductPhoto(): void
+    {
+        $_SESSION['_user_id'] = 2;
+        $response = $this->request('POST', '/produse/adauga', $this->productForm('Miere de tei'), files: ['image' => $this->uploadedFile('tei.jpg')]);
+
+        $this->assertSame('/produs/miere-de-tei', $response->header('Location'));
+        $saved = glob($this->storage . '/uploads/*.jpg');
+        $this->assertCount(1, $saved);
+        $this->assertStringContainsString('uploads/' . basename($saved[0]), $this->request('GET', '/produs/miere-de-tei')->body);
+    }
+
+    #[\PHPUnit\Framework\Attributes\RequiresPhpExtension('gd')]
+    public function testDisguisedScriptIsRejectedAndLogged(): void
+    {
+        $_SESSION['_user_id'] = 2;
+        $response = $this->request('POST', '/produse/adauga', $this->productForm('Miere de tei'), files: ['image' => $this->uploadedFile('poza.php.jpg')]);
+
+        $this->assertSame('/produse/adauga', $response->header('Location'));
+        $this->assertSame([], glob($this->storage . '/uploads/*.jpg'));
+        $this->assertSame(404, $this->request('GET', '/produs/miere-de-tei')->status);
+        $this->assertStringContainsString('"action":"UPLOAD_REJECTED"', $this->logContents());
+    }
+
+    public function testOversizedRequestExplainsTheTwelveMegabyteLimit(): void
+    {
+        $_SESSION['_user_id'] = 2;
+        $response = $this->request('POST', '/produse/adauga', withCsrf: false, server: ['CONTENT_LENGTH' => (string) (20 * 1024 * 1024)]);
+
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('12 MB', $response->body);
     }
 }
