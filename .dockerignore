@@ -9,4 +9,3 @@ _site
 .phpunit.cache
 storage/database.sqlite
 storage/logs/*.log
-storage/cache/ratelimit/*.json

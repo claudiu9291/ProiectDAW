@@ -25,8 +25,11 @@ RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-a
 
 COPY . .
 RUN composer dump-autoload --no-dev --optimize \
-    && mkdir -p storage public/uploads \
+    && mkdir -p storage/logs public/uploads \
     && chown -R www-data:www-data storage public/uploads
 
+COPY docker/start.sh /usr/local/bin/start-agrolocal
+RUN sed -i 's/\r$//' /usr/local/bin/start-agrolocal && chmod +x /usr/local/bin/start-agrolocal
+
 EXPOSE 80
-CMD ["apache2-foreground"]
+CMD ["start-agrolocal"]
