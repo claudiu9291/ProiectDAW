@@ -7,8 +7,10 @@
 .DS_Store
 Thumbs.db
 
-# Date generate la rulare (bază SQLite)
+# Date generate la rulare (bază SQLite, jurnal de activitate)
 /storage/database.sqlite
+/storage/logs/*
+!/storage/logs/.gitkeep
 
 # Fișiere încărcate de utilizatori (păstrăm doar imaginile demo)
 public/uploads/*
