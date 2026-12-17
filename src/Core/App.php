@@ -265,5 +265,7 @@ final class App
         // Administrare
         $r->get('/admin', [AdminController::class, 'dashboard'], $admin);
         $r->post('/admin/utilizatori/{id}/rol', [AdminController::class, 'changeRole'], $admin);
+        $r->get('/admin/jurnal', [AdminController::class, 'logs'], $admin);
+        $r->get('/admin/jurnal/descarca', [AdminController::class, 'downloadLog'], $admin);
     }
 }

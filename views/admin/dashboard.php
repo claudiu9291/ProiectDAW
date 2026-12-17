@@ -12,6 +12,7 @@ $statusClass = ['pending' => 'text-bg-warning', 'paid' => 'text-bg-success', 'ca
         <h1 class="page-title-sm">Panou de administrare</h1>
         <div class="d-flex gap-2 flex-wrap">
             <a class="btn btn-outline-agro" href="<?= e($this->url('/fermier/produse')) ?>"><i class="bi bi-box-seam" aria-hidden="true"></i> Gestionează produsele</a>
+            <a class="btn btn-agro" href="<?= e($this->url('/admin/jurnal')) ?>"><i class="bi bi-journal-text" aria-hidden="true"></i> Jurnal de activitate</a>
         </div>
     </div>
 

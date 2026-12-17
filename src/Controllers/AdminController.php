@@ -10,10 +10,11 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Logging\FileActivityLogger;
 use App\Models\Role;
 
 /**
- * Panou de administrare: statistici, utilizatori și roluri, toate comenzile.
+ * Panou de administrare: statistici, utilizatori și roluri, toate comenzile, jurnalul de activitate.
  */
 final class AdminController extends Controller
 {
@@ -66,4 +67,45 @@ final class AdminController extends Controller
     }
 
 
+    public function logs(Request $request): Response
+    {
+        $this->auth->requirePermission('log.view');
+        $level = strtoupper($request->string('nivel'));
+        $filters = [
+            'action' => mb_substr($request->string('actiune'), 0, 50),
+            'user' => mb_substr($request->string('utilizator'), 0, 100),
+            'level' => in_array($level, FileActivityLogger::LEVELS, true) ? $level : '',
+        ];
+        $showPageViews = $request->string('vizualizari') === '1';
+
+        $entries = $this->logger->latest(1000, $filters);
+        if (!$showPageViews && $filters['action'] === '') {
+            $entries = array_values(array_filter($entries, static fn (array $e): bool => ($e['action'] ?? '') !== 'PAGE_VIEW'));
+        }
+
+        $file = $this->logger->file();
+        return $this->render('admin/logs', [
+            'title' => 'Jurnal de activitate',
+            'noindex' => true,
+            'entries' => array_slice($entries, 0, 300),
+            'filters' => $filters,
+            'levels' => FileActivityLogger::LEVELS,
+            'showPageViews' => $showPageViews,
+            'fileName' => 'storage/logs/' . basename($file),
+            'fileSize' => is_file($file) ? (int) filesize($file) : 0,
+        ]);
+    }
+
+    public function downloadLog(Request $request): Response
+    {
+        $this->auth->requirePermission('log.view');
+        $this->log('LOG_DOWNLOADED');
+        $file = $this->logger->file();
+
+        return new Response(is_file($file) ? (string) file_get_contents($file) : '', 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="agrolocal-jurnal-' . date('Y-m-d') . '.log"',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
 }

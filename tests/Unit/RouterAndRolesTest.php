@@ -60,6 +60,8 @@ final class RouterAndRolesTest extends TestCase
         $this->assertTrue(Role::Farmer->can('product.create'));
         $this->assertFalse(Role::Farmer->can('admin.access'));
         $this->assertTrue(Role::Admin->can('user.manage'));
+        $this->assertTrue(Role::Admin->can('log.view'));
+        $this->assertFalse(Role::Farmer->can('log.view'));
     }
 
     public function testFarmerCanManageOnlyOwnProducts(): void

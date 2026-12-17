@@ -30,7 +30,7 @@ enum Role: string
         return match ($this) {
             self::Customer => $customer,
             self::Farmer => $farmer,
-            self::Admin => [...$farmer, 'product.manage_any', 'order.view_all', 'admin.access', 'user.manage'],
+            self::Admin => [...$farmer, 'product.manage_any', 'order.view_all', 'admin.access', 'user.manage', 'log.view'],
         };
     }
 
