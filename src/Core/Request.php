@@ -94,6 +94,14 @@ final class Request
 
     public function ip(): string
     {
+        // În spatele unui proxy de încredere (ex. Render), IP-ul clientului este primul din X-Forwarded-For.
+        // Opțiunea este activată explicit (TRUST_PROXY=true), altfel antetul ar putea fi falsificat.
+        if (Env::bool('TRUST_PROXY')) {
+            $first = trim(explode(',', (string) ($this->server['HTTP_X_FORWARDED_FOR'] ?? ''))[0]);
+            if (filter_var($first, FILTER_VALIDATE_IP) !== false) {
+                return $first;
+            }
+        }
         return (string) ($this->server['REMOTE_ADDR'] ?? '127.0.0.1');
     }
 

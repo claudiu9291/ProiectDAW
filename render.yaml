@@ -13,5 +13,7 @@ services:
         value: production
       - key: APP_DEBUG
         value: "false"
+      - key: TRUST_PROXY
+        value: "true"
       - key: LOG_PAGE_VIEWS
         value: "true"
