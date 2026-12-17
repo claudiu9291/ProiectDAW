@@ -18,6 +18,7 @@ $selectedUnit = $value('unit', $product?->getUnit() ?? 'kg');
     <p class="text-secondary">Completează datele produsului. Dacă introduci un certificat RO-ECO, produsul devine <strong>bio</strong> și primește automat 5% reducere.</p>
 
     <form class="form-card" action="<?= e($this->url($action)) ?>" method="post" novalidate>
+        <?= $this->csrfField() ?>
         <div class="row g-3">
             <div class="col-12">
                 <label for="name" class="form-label">Denumire produs</label>

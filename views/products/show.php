@@ -63,6 +63,7 @@ $maxQty = min(20, $product->getStock());
                 <div class="manage-box">
                     <a class="btn btn-outline-secondary btn-sm" href="<?= e($this->url('/produse/' . $product->getId() . '/editare')) ?>"><i class="bi bi-pencil" aria-hidden="true"></i> Editează produsul</a>
                     <form action="<?= e($this->url('/produse/' . $product->getId() . '/stergere')) ?>" method="post" data-confirm="Sigur vrei să ștergi acest produs?">
+                        <?= $this->csrfField() ?>
                         <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash" aria-hidden="true"></i> Șterge produsul</button>
                     </form>
                 </div>

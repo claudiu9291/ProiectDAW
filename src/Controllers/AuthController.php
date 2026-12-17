@@ -8,6 +8,7 @@ use App\Core\Response;
 use App\Exceptions\ValidationException;
 use App\Models\Role;
 use App\Repositories\PdoLookupRepository;
+use App\Security\CsrfProtection;
 
 /**
  * Scenarii: înregistrare, autentificare, deconectare.
@@ -40,6 +41,7 @@ final class AuthController extends Controller
         }
 
         $this->auth->login($user);
+        $this->container->get(CsrfProtection::class)->rotate();
         $this->logger->withContext(['user' => $user->email]);
         $this->log('LOGIN_SUCCESS', ['role' => $user->role->value]);
         $this->flash('success', "Bine ai revenit, {$user->name}!");
@@ -90,6 +92,7 @@ final class AuthController extends Controller
         $user = $this->container->get(\App\Contracts\UserRepositoryInterface::class)->findById($userId);
         if ($user !== null) {
             $this->auth->login($user);
+            $this->container->get(CsrfProtection::class)->rotate();
             $this->logger->withContext(['user' => $user->email]);
         }
         $this->log('REGISTER', ['user_id' => $userId, 'role' => $role->value]);

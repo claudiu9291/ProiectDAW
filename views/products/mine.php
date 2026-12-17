@@ -50,6 +50,7 @@
                                 <div class="table-actions">
                                     <a class="btn btn-sm btn-outline-secondary" href="<?= e($this->url('/produse/' . $product->getId() . '/editare')) ?>" aria-label="Editează <?= e($product->getName()) ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                     <form action="<?= e($this->url('/produse/' . $product->getId() . '/stergere')) ?>" method="post" data-confirm="Ștergi produsul „<?= e($product->getName()) ?>”?">
+                                        <?= $this->csrfField() ?>
                                         <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Șterge <?= e($product->getName()) ?>"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                     </form>
                                 </div>

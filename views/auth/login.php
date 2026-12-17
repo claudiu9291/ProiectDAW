@@ -10,6 +10,7 @@
         <p class="text-center text-secondary">Intră în contul tău AgroLocal.</p>
 
         <form action="<?= e($this->url('/autentificare')) ?>" method="post" novalidate>
+            <?= $this->csrfField() ?>
             <?php if ($next !== ''): ?><input type="hidden" name="next" value="<?= e($next) ?>"><?php endif; ?>
 
             <div class="mb-3">

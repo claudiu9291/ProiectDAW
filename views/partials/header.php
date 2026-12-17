@@ -44,6 +44,7 @@
                             <span class="role-badge role-<?= e($currentUser->role->value) ?>"><?= e($currentUser->role->label()) ?></span>
                         </span>
                         <form action="<?= e($this->url('/deconectare')) ?>" method="post" class="d-inline">
+                            <?= $this->csrfField() ?>
                             <button type="submit" class="btn btn-link btn-sm text-danger p-0 px-lg-2">Deconectare</button>
                         </form>
                     <?php endif; ?>

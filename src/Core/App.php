@@ -16,6 +16,7 @@ use App\Controllers\OrderController;
 use App\Controllers\ProductController;
 use App\Exceptions\AppException;
 use App\Exceptions\AuthenticationException;
+use App\Exceptions\InvalidCsrfTokenException;
 use App\Exceptions\MethodNotAllowedException;
 use App\Logging\FileActivityLogger;
 use App\Models\Role;
@@ -24,11 +25,12 @@ use App\Repositories\PdoOrderRepository;
 use App\Repositories\PdoProductRepository;
 use App\Repositories\PdoUserRepository;
 use App\Security\AuthService;
+use App\Security\CsrfProtection;
 use PDO;
 use Throwable;
 
 /**
- * Kernel-ul aplicației (Front Controller): sesiune -> rutare -> autorizare -> controller -> jurnal.
+ * Kernel-ul aplicației (Front Controller): sesiune -> rutare -> CSRF -> autorizare -> controller -> jurnal.
  */
 final class App
 {
@@ -83,6 +85,13 @@ final class App
         $match = $this->router->match($request->method, $request->path);
         $options = $match['options'];
 
+        if ($request->isPost() && ($options['csrf'] ?? true) !== false) {
+            $submitted = $request->body[CsrfProtection::FIELD] ?? $request->header(CsrfProtection::HEADER);
+            if (!$this->container->get(CsrfProtection::class)->isValid(is_string($submitted) ? $submitted : null)) {
+                throw new InvalidCsrfTokenException();
+            }
+        }
+
         /** @var AuthService $auth */
         $auth = $this->container->get(AuthService::class);
         if (!empty($options['roles'])) {
@@ -110,6 +119,15 @@ final class App
             $this->session()->flash('warning', $e->getMessage());
             $next = $request->method === 'GET' ? '?next=' . rawurlencode($request->path) : '';
             return Response::redirect($view->url('/autentificare') . $next);
+        }
+
+        if ($e instanceof InvalidCsrfTokenException) {
+            $this->logger()->record('CSRF_REJECTED', [], 'WARNING');
+            $back = $this->sameSiteReferer($request);
+            if ($back !== null) {
+                $this->session()->flash('danger', $e->getMessage());
+                return Response::redirect($back, 303);
+            }
         }
 
         if ($e instanceof AppException) {
@@ -152,6 +170,18 @@ final class App
         return new Response($html, $status);
     }
 
+    /** Pagina de unde a venit cererea, doar dacă este pe același site (fără open redirect). */
+    private function sameSiteReferer(Request $request): ?string
+    {
+        $referer = (string) $request->header('Referer');
+        $parts = parse_url($referer);
+        if (!is_array($parts) || !isset($parts['host'])) {
+            return null;
+        }
+        $host = $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+        return $host === $request->host() ? $referer : null;
+    }
+
     private function logger(): ActivityLoggerInterface
     {
         return $this->container->get(ActivityLoggerInterface::class);
@@ -169,6 +199,7 @@ final class App
         $user = $auth->user();
 
         $view->share('currentUser', $user);
+        $view->share('csrfToken', $this->container->get(CsrfProtection::class)->token());
         $view->share('flashes', $this->session()->pullFlashes());
         $view->share('old', $this->session()->pullOldInput());
 
@@ -215,6 +246,7 @@ final class App
         $c->set(ActivityLoggerInterface::class, static fn (): FileActivityLogger => new FileActivityLogger(
             Env::get('LOG_FILE', $storage . '/logs/activity.log') ?? $storage . '/logs/activity.log'
         ));
+        $c->set(CsrfProtection::class, static fn (Container $c): CsrfProtection => new CsrfProtection($c->get(Session::class)));
         $c->set(AuthService::class, static fn (Container $c): AuthService => new AuthService($c->get(UserRepositoryInterface::class), $c->get(Session::class)));
         $baseUrl = $this->baseUrl($request);
         $c->set(View::class, static function () use ($root, $basePath, $request, $baseUrl): View {

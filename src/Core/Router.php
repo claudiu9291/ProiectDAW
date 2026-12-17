@@ -8,7 +8,7 @@ use App\Exceptions\NotFoundException;
 
 /**
  * Router simplu: asociază (metodă HTTP, cale) => [Controller, acțiune].
- * Opțiuni per rută: 'auth' => true, 'roles' => [Role...].
+ * Opțiuni per rută: 'auth' => true, 'roles' => [Role...], 'csrf' => false (doar pentru webhook-uri externe).
  */
 final class Router
 {

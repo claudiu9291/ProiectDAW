@@ -7,6 +7,7 @@ use App\Config\Database;
 use App\Core\App;
 use App\Core\Request;
 use App\Core\Response;
+use App\Security\CsrfProtection;
 use PDO;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
@@ -45,15 +46,19 @@ final class HttpKernelTest extends TestCase
     }
 
     /** @param array<string, mixed> $body */
-    private function request(string $method, string $path, array $body = [], string $ip = '127.0.0.1'): Response
+    private function request(string $method, string $path, array $body = [], string $ip = '127.0.0.1', bool $withCsrf = true, array $server = []): Response
     {
+        if ($method === 'POST' && $withCsrf) {
+            $_SESSION[CsrfProtection::SESSION_KEY] ??= bin2hex(random_bytes(32));
+            $body[CsrfProtection::FIELD] ??= $_SESSION[CsrfProtection::SESSION_KEY];
+        }
         $uri = parse_url($path);
         parse_str($uri['query'] ?? '', $query);
         return $this->app->handle(new Request($method, $uri['path'] ?? '/', $query, $body, [], [
             'REMOTE_ADDR' => $ip,
             'HTTP_HOST' => 'localhost',
             'SCRIPT_NAME' => '/index.php',
-        ]));
+        ] + $server));
     }
 
     public function testHomePageRendersCarousel(): void
@@ -179,5 +184,49 @@ final class HttpKernelTest extends TestCase
     {
         $_SESSION['_user_id'] = 3;
         $this->assertSame(403, $this->request('GET', '/admin/jurnal')->status);
+    }
+
+    public function testPostWithoutCsrfTokenIsRejected(): void
+    {
+        $response = $this->request('POST', '/autentificare', ['email' => 'admin@agrolocal.ro', 'password' => 'Admin!2026'], withCsrf: false);
+
+        $this->assertSame(419, $response->status);
+        $this->assertArrayNotHasKey('_user_id', $_SESSION);
+        $this->assertStringContainsString('"action":"CSRF_REJECTED"', $this->logContents());
+    }
+
+    public function testPostWithForeignCsrfTokenIsRejected(): void
+    {
+        $_SESSION[CsrfProtection::SESSION_KEY] = str_repeat('a', 64);
+        $_SESSION['_user_id'] = 2;
+        $response = $this->request('POST', '/produse/1/stergere', [CsrfProtection::FIELD => str_repeat('b', 64)]);
+
+        $this->assertSame(419, $response->status);
+        $this->assertSame(200, $this->request('GET', '/produs/miere-bio-de-salcam')->status);
+    }
+
+    public function testRejectedFormGoesBackToSameSitePageOnly(): void
+    {
+        $back = $this->request('POST', '/autentificare', [], withCsrf: false, server: ['HTTP_REFERER' => 'http://localhost/autentificare']);
+        $this->assertSame(303, $back->status);
+        $this->assertSame('http://localhost/autentificare', $back->header('Location'));
+
+        $foreign = $this->request('POST', '/autentificare', [], withCsrf: false, server: ['HTTP_REFERER' => 'https://evil.example/form']);
+        $this->assertSame(419, $foreign->status);
+    }
+
+    public function testFormsContainTheSessionToken(): void
+    {
+        $page = $this->request('GET', '/autentificare');
+        $this->assertStringContainsString('name="_csrf" value="' . $_SESSION[CsrfProtection::SESSION_KEY] . '"', $page->body);
+    }
+
+    public function testLoginRotatesTheCsrfToken(): void
+    {
+        $this->request('GET', '/autentificare');
+        $before = $_SESSION[CsrfProtection::SESSION_KEY];
+        $this->request('POST', '/autentificare', ['email' => 'admin@agrolocal.ro', 'password' => 'Admin!2026']);
+
+        $this->assertNotSame($before, $_SESSION[CsrfProtection::SESSION_KEY]);
     }
 }

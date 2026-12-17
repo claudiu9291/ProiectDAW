@@ -10,6 +10,7 @@ $role = ($old['role'] ?? 'customer') === 'farmer' ? 'farmer' : 'customer';
         <p class="text-center text-secondary">Alege dacă vrei să cumperi sau să vinzi produse.</p>
 
         <form action="<?= e($this->url('/inregistrare')) ?>" method="post" novalidate>
+            <?= $this->csrfField() ?>
 
             <fieldset class="role-picker mb-3">
                 <legend class="form-label">Tip cont</legend>

@@ -39,6 +39,7 @@ $statusClass = ['pending' => 'text-bg-warning', 'paid' => 'text-bg-success', 'ca
                         <td><?= e($user->farmName ?? '—') ?></td>
                         <td>
                             <form class="role-form" action="<?= e($this->url('/admin/utilizatori/' . $user->id . '/rol')) ?>" method="post">
+                                <?= $this->csrfField() ?>
                                 <label class="visually-hidden" for="rol-<?= (int) $user->id ?>">Rolul lui <?= e($user->name) ?></label>
                                 <select id="rol-<?= (int) $user->id ?>" name="role" class="form-select form-select-sm"<?= $user->id === $currentUser->id ? ' disabled' : '' ?>>
                                     <?php foreach ($roles as $role): ?>

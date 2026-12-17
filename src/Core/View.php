@@ -85,6 +85,12 @@ final class View
         return $this->url('assets/' . $path) . $version;
     }
 
+    /** Câmpul ascuns cu tokenul CSRF, inclus în fiecare formular POST. */
+    public function csrfField(): string
+    {
+        return '<input type="hidden" name="_csrf" value="' . e((string) ($this->shared['csrfToken'] ?? '')) . '">';
+    }
+
     public function money(float $value): string
     {
         return number_format($value, 2, ',', '.') . ' RON';
