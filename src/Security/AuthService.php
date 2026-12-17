@@ -40,7 +40,7 @@ final class AuthService
         ?string $farmName = null,
         ?int $localityId = null
     ): int {
-        $name = trim($name);
+        $name = InputSanitizer::singleLine($name);
         $email = strtolower(trim($email));
         $errors = [];
 
@@ -60,7 +60,7 @@ final class AuthService
         if ($role === Role::Admin) {
             $errors['role'] = 'Rolul de administrator nu poate fi ales la înregistrare.';
         }
-        $farmName = $farmName !== null ? trim($farmName) : null;
+        $farmName = $farmName !== null ? InputSanitizer::singleLine($farmName) : null;
         if ($role === Role::Farmer && ($farmName === null || mb_strlen($farmName) < 3 || mb_strlen($farmName) > 120)) {
             $errors['farm_name'] = 'Numele fermei trebuie să aibă între 3 și 120 de caractere.';
         }

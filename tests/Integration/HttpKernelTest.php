@@ -229,4 +229,13 @@ final class HttpKernelTest extends TestCase
 
         $this->assertNotSame($before, $_SESSION[CsrfProtection::SESSION_KEY]);
     }
+
+    public function testSearchTermIsEscapedInThePage(): void
+    {
+        $page = $this->request('GET', '/produse?q=' . rawurlencode('"><script>alert(1)</script>'));
+
+        $this->assertSame(200, $page->status);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $page->body);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $page->body);
+    }
 }

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Security\InputSanitizer;
 use InvalidArgumentException;
 
 /**
@@ -50,8 +51,8 @@ abstract class AbstractProduct
 
     public function setName(string $name): void
     {
-        // Eliminăm orice tag HTML (protecție XSS la intrare); escaping-ul se face oricum la afișare.
-        $clean = trim((string) preg_replace('/\s+/u', ' ', $name));
+        // Fără tag-uri HTML la intrare (protecție XSS); escaping-ul se face oricum la afișare.
+        $clean = InputSanitizer::singleLine($name);
         $length = mb_strlen($clean);
         if ($length < 3 || $length > 100) {
             throw new InvalidArgumentException('Numele produsului trebuie să aibă între 3 și 100 de caractere.');
@@ -61,7 +62,7 @@ abstract class AbstractProduct
 
     public function setDescription(string $description): void
     {
-        $clean = trim($description);
+        $clean = InputSanitizer::plainText($description);
         if (mb_strlen($clean) > 2000) {
             throw new InvalidArgumentException('Descrierea poate avea maximum 2000 de caractere.');
         }
