@@ -5,11 +5,13 @@ namespace App\Core;
 
 use App\Config\Database;
 use App\Contracts\ActivityLoggerInterface;
+use App\Contracts\PaymentGatewayInterface;
 use App\Contracts\OrderRepositoryInterface;
 use App\Contracts\ProductRepositoryInterface;
 use App\Contracts\UserRepositoryInterface;
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
+use App\Controllers\CheckoutController;
 use App\Controllers\Controller;
 use App\Controllers\HomeController;
 use App\Controllers\OrderController;
@@ -20,6 +22,8 @@ use App\Exceptions\AuthenticationException;
 use App\Exceptions\InvalidCsrfTokenException;
 use App\Exceptions\MethodNotAllowedException;
 use App\Logging\FileActivityLogger;
+use App\Payments\DemoCheckoutGateway;
+use App\Payments\StripeCheckoutGateway;
 use App\Models\Role;
 use App\Repositories\PdoLookupRepository;
 use App\Repositories\PdoOrderRepository;
@@ -296,6 +300,10 @@ final class App
             Env::int('RATE_LIMIT_WINDOW', 60),
             Env::int('RATE_LIMIT_BLOCK', 60)
         ));
+        $persistent(PaymentGatewayInterface::class, static function (): PaymentGatewayInterface {
+            $key = Env::get('STRIPE_SECRET_KEY');
+            return StripeCheckoutGateway::isValidKey($key) ? new StripeCheckoutGateway((string) $key) : new DemoCheckoutGateway();
+        });
         $persistent(ImageUpload::class, static fn (): ImageUpload => new ImageUpload(PHP_SAPI !== 'cli'));
         $persistent(PdoLookupRepository::class, static fn (Container $c): PdoLookupRepository => new PdoLookupRepository($c->get(PDO::class)));
 
@@ -355,7 +363,11 @@ final class App
         $r->post('/produse/{id}/editare', [ProductController::class, 'update'], $sellers);
         $r->post('/produse/{id}/stergere', [ProductController::class, 'destroy'], $sellers);
 
-        // Comenzi
+        // Comenzi și plăți online
+        $r->post('/checkout', [CheckoutController::class, 'create'], ['auth' => true]);
+        $r->get('/checkout/succes', [CheckoutController::class, 'success'], ['auth' => true]);
+        $r->get('/checkout/anulat', [CheckoutController::class, 'cancel'], ['auth' => true]);
+        $r->post('/stripe/webhook', [CheckoutController::class, 'webhook'], ['csrf' => false]);
         $r->get('/comenzi', [OrderController::class, 'index'], ['auth' => true]);
 
         // Administrare

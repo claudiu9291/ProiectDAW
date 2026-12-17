@@ -104,7 +104,7 @@ $categoryIcons = ['miere-apicultura' => 'flower1', 'legume' => 'basket2', 'fruct
         <h2 class="section-title text-center">Cum funcționează AgroLocal</h2>
         <ol class="steps">
             <li class="step reveal"><span class="step-number">1</span><h3>Alegi produsele</h3><p>Filtrezi după categorie sau cauți direct produsul dorit.</p></li>
-            <li class="step reveal delay-1"><span class="step-number">2</span><h3>Comanzi direct</h3><p>Alegi cantitatea și comanzi direct de la fermier.</p></li>
+            <li class="step reveal delay-1"><span class="step-number">2</span><h3>Plătești online</h3><p>Alegi cantitatea și plătești cu cardul pe pagina securizată Stripe.</p></li>
             <li class="step reveal delay-2"><span class="step-number">3</span><h3>Fermierul livrează</h3><p>Comanda apare în istoricul tău, iar fermierul o pregătește.</p></li>
         </ol>
     </div>

@@ -17,3 +17,8 @@ services:
         value: "true"
       - key: LOG_PAGE_VIEWS
         value: "true"
+      # Cheile Stripe se completează în Render (Environment), nu în git.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false

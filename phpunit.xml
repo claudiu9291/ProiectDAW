@@ -23,5 +23,7 @@
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_URL" value="http://localhost" force="true"/>
         <env name="LOG_PAGE_VIEWS" value="false" force="true"/>
+        <env name="STRIPE_SECRET_KEY" value="" force="true"/>
+        <env name="STRIPE_WEBHOOK_SECRET" value="whsec_test_secret" force="true"/>
     </php>
 </phpunit>

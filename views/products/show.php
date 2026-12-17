@@ -50,13 +50,22 @@ $maxQty = min(20, $product->getStock());
             <?php elseif ($currentUser === null): ?>
                 <div class="buy-box">
                     <p class="mb-2">Pentru a cumpăra acest produs trebuie să ai un cont.</p>
-                    <a class="btn btn-agro" href="<?= e($this->url('/autentificare?next=' . rawurlencode('/produs/' . $product->getSlug()))) ?>">Autentifică-te</a>
+                    <a class="btn btn-agro" href="<?= e($this->url('/autentificare?next=' . rawurlencode('/produs/' . $product->getSlug()))) ?>">Autentifică-te pentru a cumpăra</a>
                     <a class="btn btn-outline-agro" href="<?= e($this->url('/inregistrare')) ?>">Creează un cont nou</a>
                 </div>
             <?php else: ?>
-                <div class="buy-box">
-                    <p class="mb-0"><i class="bi bi-cart" aria-hidden="true"></i> Comanda online va fi disponibilă în curând.</p>
-                </div>
+                <form class="buy-box" action="<?= e($this->url('/checkout')) ?>" method="post">
+                    <?= $this->csrfField() ?>
+                    <input type="hidden" name="product_id" value="<?= (int) $product->getId() ?>">
+                    <label for="cantitate" class="form-label fw-semibold">Cantitate (<?= e($product->getUnit()) ?>)</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <input id="cantitate" type="number" name="quantity" class="form-control qty-input" value="1" min="1" max="<?= $maxQty ?>" required>
+                        <button type="submit" class="btn btn-stripe flex-grow-1">
+                            <i class="bi bi-credit-card" aria-hidden="true"></i> Plătește online cu cardul
+                        </button>
+                    </div>
+                    <p class="form-text mb-0"><i class="bi bi-lock" aria-hidden="true"></i> Plata se face pe pagina securizată Stripe Checkout; datele cardului nu ajung la noi.</p>
+                </form>
             <?php endif; ?>
 
             <?php if ($canManage): ?>
