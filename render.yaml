@@ -1,0 +1,17 @@
+# Render Blueprint: aplicația PHP + Apache din Dockerfile, plan gratuit.
+# Render → New → Blueprint → alege repository-ul; deploy automat la fiecare push pe main.
+services:
+  - type: web
+    name: agrolocal
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_PAGE_VIEWS
+        value: "true"
