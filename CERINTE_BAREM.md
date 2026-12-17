@@ -49,7 +49,7 @@ Fiecare criteriu din „Barem de evaluare – Proiect de dezvoltare web”, cu l
 | Criteriu | Implementare |
 |---|---|
 | **01. Logging în fișier, consultabil ulterior** | `src/Logging/FileActivityLogger.php` (implementează `ActivityLoggerInterface`) scrie în `storage/logs/activity.log` câte o linie JSON per acțiune: dată, nivel, acțiune, utilizator, IP, cerere și detalii. Se înregistrează autentificările (reușite și eșuate), deconectarea, înregistrarea, adăugarea/editarea/ștergerea produselor, căutările, schimbările de rol, accesul interzis (403), paginile inexistente (404), erorile și vizualizările de pagini. Parolele sunt înlocuite cu `***`. Consultare și filtrare în `/admin/jurnal`, descărcare din `/admin/jurnal/descarca` (doar administratorul). Teste: `FileActivityLoggerTest`, `HttpKernelTest`. |
-| **02. Hosting** | De făcut. |
+| **02. Hosting** | Publicare pe Render din `Dockerfile` (PHP 8.2 + Apache), configurată în `render.yaml`, cu deploy automat la fiecare push pe `main`. `docker/start.sh` adaptează portul Apache la variabila `PORT` dată de Render. Instrucțiuni în `README.md`. |
 
 ## Nota 8 – Nota 10
 

@@ -110,3 +110,16 @@ vendor/bin/phpunit --testsuite Unit     # doar testele unitare
 ```
 
 Testele rulează automat în GitHub Actions (`.github/workflows/ci-cd.yml`) pe PHP 8.2 și 8.3, urmate de build-ul imaginii Docker și un smoke test (pagina principală cu carusel, catalogul).
+
+## Publicare (hosting) pe Render
+
+Aplicația este publicată pe [Render](https://render.com) din `Dockerfile` (PHP 8.2 + Apache), pe planul gratuit:
+
+1. Render → **New → Blueprint** → se alege repository-ul; `render.yaml` creează serviciul web `agrolocal`.
+2. Render construiește imaginea și pornește containerul; `docker/start.sh` face ca Apache să asculte pe portul
+   primit de la Render (variabila `PORT`).
+3. La fiecare push pe `main`, site-ul este republicat automat.
+
+Baza de date este SQLite, creată automat la pornire cu datele demo. Pe planul gratuit discul nu este persistent,
+deci datele noi și jurnalul de activitate se resetează la fiecare redeploy sau repornire.
+
