@@ -21,12 +21,14 @@ use PHPUnit\Framework\TestCase;
 final class SqlInjectionTest extends TestCase
 {
     private App $app;
+    private string $storage;
     private PDO $pdo;
 
     protected function setUp(): void
     {
         $_SESSION = [];
-        putenv('LOG_FILE=' . sys_get_temp_dir() . '/agrolocal-sqli-' . bin2hex(random_bytes(4)) . '.log');
+        $this->storage = sys_get_temp_dir() . '/agrolocal-sqli-' . bin2hex(random_bytes(4));
+        putenv('STORAGE_PATH=' . $this->storage);
         require_once dirname(__DIR__, 2) . '/bootstrap.php';
         $this->app = new App(dirname(__DIR__, 2));
         $this->pdo = Database::fromDsn('sqlite::memory:', null, null, dirname(__DIR__, 2) . '/database/schema.sqlite.sql');
@@ -35,8 +37,12 @@ final class SqlInjectionTest extends TestCase
 
     protected function tearDown(): void
     {
-        @unlink((string) getenv('LOG_FILE'));
-        putenv('LOG_FILE');
+        putenv('STORAGE_PATH');
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->storage, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($files as $file) {
+            $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+        }
+        @rmdir($this->storage);
     }
 
     /** @param array<string, string> $body */

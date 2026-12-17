@@ -290,4 +290,26 @@ final class HttpKernelTest extends TestCase
         $this->assertSame(422, $response->status);
         $this->assertStringContainsString('12 MB', $response->body);
     }
+
+    public function testRequestOneHundredAndOneIsBlockedForOneMinute(): void
+    {
+        for ($i = 1; $i <= 100; $i++) {
+            $this->assertSame(200, $this->request('GET', '/despre', [], '198.51.100.7')->status, "Cererea {$i}");
+        }
+
+        $blocked = $this->request('GET', '/despre', [], '198.51.100.7');
+        $this->assertSame(429, $blocked->status);
+        $this->assertSame('60', $blocked->header('Retry-After'));
+        $this->assertStringContainsString('"action":"RATE_LIMITED"', $this->logContents());
+
+        // Alte adrese IP nu sunt afectate.
+        $this->assertSame(200, $this->request('GET', '/despre', [], '198.51.100.8')->status);
+    }
+
+    public function testResponsesShowTheRemainingRequests(): void
+    {
+        $response = $this->request('GET', '/despre', [], '198.51.100.9');
+        $this->assertSame('100', $response->header('X-RateLimit-Limit'));
+        $this->assertSame('99', $response->header('X-RateLimit-Remaining'));
+    }
 }

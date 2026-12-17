@@ -27,12 +27,14 @@ use App\Repositories\PdoUserRepository;
 use App\Security\AuthService;
 use App\Security\CsrfProtection;
 use App\Security\ImageUpload;
+use App\Security\RateLimiter;
+use App\Exceptions\TooManyRequestsException;
 use App\Exceptions\UploadRejectedException;
 use PDO;
 use Throwable;
 
 /**
- * Kernel-ul aplicației (Front Controller): sesiune -> rutare -> CSRF -> autorizare -> controller -> jurnal.
+ * Kernel-ul aplicației (Front Controller): limitare cereri -> sesiune -> rutare -> CSRF -> autorizare -> controller -> jurnal.
  */
 final class App
 {
@@ -62,14 +64,24 @@ final class App
             'url' => mb_substr($request->path, 0, 200),
         ]);
 
+        $rateHeaders = [];
         try {
+            $limiter = $this->container->get(RateLimiter::class);
+            $remaining = $limiter->hit($request->ip());
+            $rateHeaders = ['X-RateLimit-Limit' => (string) $limiter->limit(), 'X-RateLimit-Remaining' => (string) $remaining];
+
             Session::start($request->isSecure());
             $this->shareViewData($request);
 
-            return $this->dispatch($request);
+            $response = $this->dispatch($request);
         } catch (Throwable $e) {
-            return $this->handleException($e, $request);
+            $response = $this->handleException($e, $request);
         }
+
+        foreach ($rateHeaders as $name => $value) {
+            $response->withHeader($name, $value);
+        }
+        return $response;
     }
 
     public function container(): Container
@@ -147,6 +159,7 @@ final class App
         if ($e instanceof AppException) {
             $status = $e->getStatusCode();
             $action = match ($status) {
+                429 => 'RATE_LIMITED',
                 403 => 'ACCESS_DENIED',
                 404 => 'NOT_FOUND',
                 405 => 'METHOD_NOT_ALLOWED',
@@ -155,6 +168,9 @@ final class App
             $this->logger()->record($action, ['status' => $status, 'message' => $e->getMessage()], $status >= 500 ? 'ERROR' : 'WARNING');
 
             $response = $this->renderError($e->getStatusCode(), $e->getTitle(), $e->getMessage());
+            if ($e instanceof TooManyRequestsException) {
+                $response->withHeader('Retry-After', (string) $e->getRetryAfter());
+            }
             if ($e instanceof MethodNotAllowedException) {
                 $response->withHeader('Allow', implode(', ', $e->getAllowed()));
             }
@@ -265,6 +281,12 @@ final class App
         $persistent(ProductRepositoryInterface::class, static fn (Container $c): PdoProductRepository => new PdoProductRepository($c->get(PDO::class)));
         $persistent(UserRepositoryInterface::class, static fn (Container $c): PdoUserRepository => new PdoUserRepository($c->get(PDO::class)));
         $persistent(OrderRepositoryInterface::class, static fn (Container $c): PdoOrderRepository => new PdoOrderRepository($c->get(PDO::class)));
+        $persistent(RateLimiter::class, static fn (): RateLimiter => new RateLimiter(
+            $storage . '/cache/ratelimit',
+            Env::int('RATE_LIMIT_MAX', 100),
+            Env::int('RATE_LIMIT_WINDOW', 60),
+            Env::int('RATE_LIMIT_BLOCK', 60)
+        ));
         $persistent(ImageUpload::class, static fn (): ImageUpload => new ImageUpload(PHP_SAPI !== 'cli'));
         $persistent(PdoLookupRepository::class, static fn (Container $c): PdoLookupRepository => new PdoLookupRepository($c->get(PDO::class)));
 
