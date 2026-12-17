@@ -26,6 +26,8 @@ use App\Repositories\PdoProductRepository;
 use App\Repositories\PdoUserRepository;
 use App\Security\AuthService;
 use App\Security\CsrfProtection;
+use App\Security\ImageUpload;
+use App\Exceptions\UploadRejectedException;
 use PDO;
 use Throwable;
 
@@ -85,6 +87,9 @@ final class App
         $match = $this->router->match($request->method, $request->path);
         $options = $match['options'];
 
+        if ($request->isPost()) {
+            $this->rejectOversizedPost($request);
+        }
         if ($request->isPost() && ($options['csrf'] ?? true) !== false) {
             $submitted = $request->body[CsrfProtection::FIELD] ?? $request->header(CsrfProtection::HEADER);
             if (!$this->container->get(CsrfProtection::class)->isValid(is_string($submitted) ? $submitted : null)) {
@@ -130,6 +135,15 @@ final class App
             }
         }
 
+        if ($e instanceof UploadRejectedException) {
+            $this->logger()->record('UPLOAD_REJECTED', ['reason' => $e->getMessage()], 'WARNING');
+            $back = $this->sameSiteReferer($request);
+            if ($back !== null) {
+                $this->session()->flash('danger', $e->getMessage());
+                return Response::redirect($back, 303);
+            }
+        }
+
         if ($e instanceof AppException) {
             $status = $e->getStatusCode();
             $action = match ($status) {
@@ -168,6 +182,18 @@ final class App
                 . e($status . ' – ' . $title) . '</h1><p>' . e($message) . '</p></body></html>';
         }
         return new Response($html, $status);
+    }
+
+    /**
+     * Dacă cererea depășește post_max_size, PHP golește $_POST și $_FILES (inclusiv tokenul CSRF).
+     * Afișăm atunci motivul real: fișierul este prea mare.
+     */
+    private function rejectOversizedPost(Request $request): void
+    {
+        $length = (int) ($request->server['CONTENT_LENGTH'] ?? 0);
+        if ($length > ImageUpload::MAX_BYTES + 1024 * 1024 && $request->body === [] && $request->files === []) {
+            throw new UploadRejectedException('Fișierul depășește limita de 12 MB.');
+        }
     }
 
     /** Pagina de unde a venit cererea, doar dacă este pe același site (fără open redirect). */
@@ -239,6 +265,7 @@ final class App
         $persistent(ProductRepositoryInterface::class, static fn (Container $c): PdoProductRepository => new PdoProductRepository($c->get(PDO::class)));
         $persistent(UserRepositoryInterface::class, static fn (Container $c): PdoUserRepository => new PdoUserRepository($c->get(PDO::class)));
         $persistent(OrderRepositoryInterface::class, static fn (Container $c): PdoOrderRepository => new PdoOrderRepository($c->get(PDO::class)));
+        $persistent(ImageUpload::class, static fn (): ImageUpload => new ImageUpload(PHP_SAPI !== 'cli'));
         $persistent(PdoLookupRepository::class, static fn (Container $c): PdoLookupRepository => new PdoLookupRepository($c->get(PDO::class)));
 
         // Servicii legate de cererea curentă: recreate la fiecare cerere.

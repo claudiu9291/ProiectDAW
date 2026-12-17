@@ -8,12 +8,14 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Exceptions\AuthorizationException;
 use App\Exceptions\NotFoundException;
+use App\Exceptions\UploadRejectedException;
 use App\Exceptions\ValidationException;
 use App\Models\AbstractProduct;
 use App\Models\BioProduct;
 use App\Models\ProductFactory;
 use App\Models\User;
 use App\Repositories\PdoLookupRepository;
+use App\Security\ImageUpload;
 use InvalidArgumentException;
 use PDOException;
 
@@ -115,16 +117,26 @@ final class ProductController extends Controller
     public function store(Request $request): Response
     {
         $user = $this->assertCanSell();
+        $image = null;
 
         try {
             $product = $this->buildProduct($request);
             $product->setFarmer($user->id);
             $product->setSlug($this->uniqueSlug($product->getName()));
+            $image = $this->storeImage($request);
+            if ($image !== null) {
+                $product->setImageFilename($image);
+            }
 
             $this->products()->save($product);
+        } catch (UploadRejectedException $e) {
+            $this->log('UPLOAD_REJECTED', ['reason' => $e->getMessage(), 'file' => $request->file('image')['name'] ?? null], 'WARNING');
+            return $this->backWithInput($request, '/produse/adauga', $e->getMessage());
         } catch (InvalidArgumentException | ValidationException $e) {
+            $this->deleteImage($image);
             return $this->backWithInput($request, '/produse/adauga', $this->errorMessage($e));
         } catch (PDOException $e) {
+            $this->deleteImage($image);
             $this->log('PRODUCT_SAVE_FAILED', ['error' => $e->getMessage()], 'ERROR');
             return $this->backWithInput($request, '/produse/adauga', 'Produsul nu a putut fi salvat. Verifică datele și încearcă din nou.');
         }
@@ -143,6 +155,7 @@ final class ProductController extends Controller
     public function update(Request $request, string $id): Response
     {
         $existing = $this->findManageable((int) $id);
+        $image = null;
 
         try {
             $product = $this->buildProduct($request);
@@ -150,10 +163,21 @@ final class ProductController extends Controller
             $product->setFarmer((int) $existing->getFarmerId());
             $product->setSlug($existing->getSlug());
             $product->setImageFilename($existing->getImageFilename());
+            $image = $this->storeImage($request);
+            if ($image !== null) {
+                $product->setImageFilename($image);
+            }
 
             $this->products()->save($product);
+        } catch (UploadRejectedException $e) {
+            $this->log('UPLOAD_REJECTED', ['reason' => $e->getMessage(), 'file' => $request->file('image')['name'] ?? null], 'WARNING');
+            return $this->backWithInput($request, '/produse/' . $existing->getId() . '/editare', $e->getMessage());
         } catch (InvalidArgumentException | ValidationException $e) {
+            $this->deleteImage($image);
             return $this->backWithInput($request, '/produse/' . $existing->getId() . '/editare', $this->errorMessage($e));
+        }
+        if ($image !== null && $existing->isUploadedImage()) {
+            $this->deleteImage($existing->getImageFilename());
         }
 
         $this->log('PRODUCT_UPDATED', ['id' => $product->getId(), 'name' => $product->getName()]);
@@ -165,6 +189,9 @@ final class ProductController extends Controller
     {
         $product = $this->findManageable((int) $id);
         $deleted = $this->products()->delete((int) $product->getId());
+        if ($deleted && $product->isUploadedImage()) {
+            $this->deleteImage($product->getImageFilename());
+        }
         $this->log('PRODUCT_DELETED', ['id' => $product->getId(), 'name' => $product->getName(), 'mode' => $deleted ? 'sters' : 'arhivat']);
 
         $this->flash('success', $deleted
@@ -209,6 +236,8 @@ final class ProductController extends Controller
             'categories' => $this->lookup()->categories(),
             'units' => AbstractProduct::UNITS,
             'ecoCertificate' => $product instanceof BioProduct ? $product->getCertificatEco() : '',
+            'maxUploadBytes' => ImageUpload::MAX_BYTES,
+            'allowedExtensions' => array_keys(ImageUpload::EXTENSIONS),
         ]);
     }
 
@@ -245,6 +274,29 @@ final class ProductController extends Controller
             $slug = $base . '-' . $i;
         }
         return $slug;
+    }
+
+    /** Salvează fotografia trimisă (dacă există) și întoarce numele fișierului curățat. */
+    private function storeImage(Request $request): ?string
+    {
+        $file = $request->file('image');
+        if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        return $this->container->get(ImageUpload::class)->store($file, $this->uploadsDirectory());
+    }
+
+    private function uploadsDirectory(): string
+    {
+        return (string) $this->container->get('paths.uploads');
+    }
+
+    /** Șterge doar fișiere încărcate de noi (nume aleator .jpg), niciodată imaginile demo. */
+    private function deleteImage(?string $filename): void
+    {
+        if ($filename !== null && preg_match('/^[a-f0-9]{32}\.jpg$/', $filename)) {
+            @unlink($this->uploadsDirectory() . '/' . $filename);
+        }
     }
 
     private function errorMessage(\Throwable $e): string
