@@ -22,6 +22,7 @@
                 <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password">
             </div>
 
+            <?= $this->renderPartial('partials/captcha') ?>
 
             <button type="submit" class="btn btn-agro w-100 btn-lg">Intră în cont</button>
         </form>

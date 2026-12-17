@@ -7,7 +7,9 @@ use App\Config\Database;
 use App\Core\App;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\Session;
 use App\Security\CsrfProtection;
+use App\Security\ImageCaptcha;
 use PDO;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +55,9 @@ final class HttpKernelTest extends TestCase
         if ($method === 'POST' && $withCsrf) {
             $_SESSION[CsrfProtection::SESSION_KEY] ??= bin2hex(random_bytes(32));
             $body[CsrfProtection::FIELD] ??= $_SESSION[CsrfProtection::SESSION_KEY];
+            if (in_array($path, ['/autentificare', '/inregistrare'], true) && !array_key_exists(ImageCaptcha::FIELD, $body)) {
+                $body[ImageCaptcha::FIELD] = (new ImageCaptcha(new Session()))->generate();
+            }
         }
         $uri = parse_url($path);
         parse_str($uri['query'] ?? '', $query);
@@ -311,5 +316,43 @@ final class HttpKernelTest extends TestCase
         $response = $this->request('GET', '/despre', [], '198.51.100.9');
         $this->assertSame('100', $response->header('X-RateLimit-Limit'));
         $this->assertSame('99', $response->header('X-RateLimit-Remaining'));
+    }
+
+    public function testLoginWithWrongCaptchaIsRefused(): void
+    {
+        (new ImageCaptcha(new Session()))->generate();
+        $response = $this->request('POST', '/autentificare', ['email' => 'admin@agrolocal.ro', 'password' => 'Admin!2026', 'captcha' => 'XXXXX']);
+
+        $this->assertStringStartsWith('/autentificare', (string) $response->header('Location'));
+        $this->assertArrayNotHasKey('_user_id', $_SESSION);
+        $this->assertStringContainsString('"action":"CAPTCHA_FAILED"', $this->logContents());
+    }
+
+    public function testRegistrationWithoutCaptchaIsRefused(): void
+    {
+        $response = $this->request('POST', '/inregistrare', [
+            'name' => 'Ion Pop', 'email' => 'ion@example.ro', 'password' => 'Parola123', 'password_confirmation' => 'Parola123', 'role' => 'customer',
+            'captcha' => '',
+        ]);
+
+        $this->assertSame('/inregistrare', $response->header('Location'));
+        $this->assertArrayNotHasKey('_user_id', $_SESSION);
+    }
+
+    #[\PHPUnit\Framework\Attributes\RequiresPhpExtension('gd')]
+    public function testCaptchaImageIsAnUncachedPng(): void
+    {
+        $response = $this->request('GET', '/captcha.png');
+
+        $this->assertSame('image/png', $response->header('Content-Type'));
+        $this->assertStringStartsWith("\x89PNG", $response->body);
+        $this->assertStringContainsString('no-store', (string) $response->header('Cache-Control'));
+        $this->assertArrayHasKey('_captcha', $_SESSION);
+    }
+
+    public function testLoginAndRegistrationPagesShowTheCaptcha(): void
+    {
+        $this->assertStringContainsString('name="captcha"', $this->request('GET', '/autentificare')->body);
+        $this->assertStringContainsString('name="captcha"', $this->request('GET', '/inregistrare')->body);
     }
 }

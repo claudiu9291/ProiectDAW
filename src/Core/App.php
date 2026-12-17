@@ -26,6 +26,7 @@ use App\Repositories\PdoProductRepository;
 use App\Repositories\PdoUserRepository;
 use App\Security\AuthService;
 use App\Security\CsrfProtection;
+use App\Security\ImageCaptcha;
 use App\Security\ImageUpload;
 use App\Security\RateLimiter;
 use App\Exceptions\TooManyRequestsException;
@@ -122,7 +123,8 @@ final class App
         $controller = new $class($this->container);
         $response = $controller->{$action}($request, ...array_values($match['params']));
 
-        if ($request->method === 'GET' && $response->status === 200 && Env::bool('LOG_PAGE_VIEWS', true)) {
+        $isPage = str_starts_with((string) ($response->header('Content-Type') ?? 'text/html'), 'text/html');
+        if ($request->method === 'GET' && $response->status === 200 && $isPage && Env::bool('LOG_PAGE_VIEWS', true)) {
             $this->logger()->record('PAGE_VIEW', [], 'DEBUG');
         }
         return $response;
@@ -295,6 +297,7 @@ final class App
         $c->set(ActivityLoggerInterface::class, static fn (): FileActivityLogger => new FileActivityLogger(
             Env::get('LOG_FILE', $storage . '/logs/activity.log') ?? $storage . '/logs/activity.log'
         ));
+        $c->set(ImageCaptcha::class, static fn (Container $c): ImageCaptcha => new ImageCaptcha($c->get(Session::class)));
         $c->set(CsrfProtection::class, static fn (Container $c): CsrfProtection => new CsrfProtection($c->get(Session::class)));
         $c->set(AuthService::class, static fn (Container $c): AuthService => new AuthService($c->get(UserRepositoryInterface::class), $c->get(Session::class)));
         $baseUrl = $this->baseUrl($request);
@@ -331,6 +334,7 @@ final class App
         $r->get('/inregistrare', [AuthController::class, 'registerForm']);
         $r->post('/inregistrare', [AuthController::class, 'register']);
         $r->post('/deconectare', [AuthController::class, 'logout']);
+        $r->get('/captcha.png', [AuthController::class, 'captchaImage']);
 
         // Gestionare produse (fermier / administrator)
         $r->get('/fermier/produse', [ProductController::class, 'mine'], $sellers);

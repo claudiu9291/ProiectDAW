@@ -7,7 +7,9 @@ use App\Config\Database;
 use App\Core\App;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\Session;
 use App\Security\CsrfProtection;
+use App\Security\ImageCaptcha;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
@@ -51,6 +53,7 @@ final class SqlInjectionTest extends TestCase
         if ($method === 'POST') {
             $_SESSION[CsrfProtection::SESSION_KEY] ??= bin2hex(random_bytes(32));
             $body[CsrfProtection::FIELD] = $_SESSION[CsrfProtection::SESSION_KEY];
+            $body[ImageCaptcha::FIELD] = (new ImageCaptcha(new Session()))->generate();
         }
         $uri = parse_url($path);
         parse_str($uri['query'] ?? '', $query);

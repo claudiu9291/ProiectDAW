@@ -9,9 +9,10 @@ use App\Exceptions\ValidationException;
 use App\Models\Role;
 use App\Repositories\PdoLookupRepository;
 use App\Security\CsrfProtection;
+use App\Security\ImageCaptcha;
 
 /**
- * Scenarii: înregistrare, autentificare, deconectare.
+ * Scenarii: înregistrare, autentificare (ambele cu CAPTCHA), deconectare.
  */
 final class AuthController extends Controller
 {
@@ -33,6 +34,11 @@ final class AuthController extends Controller
         $email = $request->string('email');
         $next = $this->safeNext($request, '');
         $back = '/autentificare' . ($next !== '' ? '?next=' . rawurlencode($next) : '');
+
+        if (!$this->captcha()->verify($request->string(ImageCaptcha::FIELD))) {
+            $this->log('CAPTCHA_FAILED', ['form' => 'login', 'email' => $email], 'WARNING');
+            return $this->backWithInput($request, $back, 'Codul de verificare (CAPTCHA) este greșit sau a expirat.');
+        }
 
         $user = $this->auth->attempt($email, (string) $request->input('password', ''));
         if ($user === null) {
@@ -69,6 +75,11 @@ final class AuthController extends Controller
 
     public function register(Request $request): Response
     {
+        if (!$this->captcha()->verify($request->string(ImageCaptcha::FIELD))) {
+            $this->log('CAPTCHA_FAILED', ['form' => 'register', 'email' => $request->string('email')], 'WARNING');
+            return $this->backWithInput($request, '/inregistrare', 'Codul de verificare (CAPTCHA) este greșit sau a expirat.');
+        }
+
         $role = $request->string('role') === Role::Farmer->value ? Role::Farmer : Role::Customer;
         $localityId = $request->int('locality_id');
         $lookup = $this->container->get(PdoLookupRepository::class);
@@ -109,4 +120,19 @@ final class AuthController extends Controller
         return $this->redirect('/');
     }
 
+
+    /** Imaginea CAPTCHA (un cod nou la fiecare încărcare). */
+    public function captchaImage(Request $request): Response
+    {
+        $captcha = $this->captcha();
+        return new Response($captcha->render($captcha->generate()), 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'no-store, max-age=0',
+        ]);
+    }
+
+    private function captcha(): ImageCaptcha
+    {
+        return $this->container->get(ImageCaptcha::class);
+    }
 }

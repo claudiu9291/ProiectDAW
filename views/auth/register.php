@@ -61,6 +61,7 @@ $role = ($old['role'] ?? 'customer') === 'farmer' ? 'farmer' : 'customer';
             </div>
 
             <div class="mt-3">
+                <?= $this->renderPartial('partials/captcha') ?>
             </div>
 
             <button type="submit" class="btn btn-agro w-100 btn-lg">Creează contul</button>

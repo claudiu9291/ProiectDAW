@@ -42,6 +42,16 @@
         });
     });
 
+    // 0b. Cod CAPTCHA nou la cerere (fără reîncărcarea paginii)
+    document.querySelectorAll('[data-captcha-refresh]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var image = document.getElementById(button.dataset.captchaRefresh);
+            if (image) {
+                image.src = image.src.split('?')[0] + '?t=' + Date.now();
+            }
+        });
+    });
+
     // 1. Confirmare înainte de acțiuni ireversibile (ștergere)
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
