@@ -1,10 +1,54 @@
+# =============================================================================
 # AgroLocal – configurare Apache pentru directorul public (DocumentRoot)
+# =============================================================================
+
 Options -Indexes -MultiViews
 DirectoryIndex index.php
+ServerSignature Off
 
-# Rescriere URL: tot ce nu este fișier static ajunge la index.php (Front Controller)
+# 1. Fișiere ascunse (.htaccess, .env, .git...) – niciodată servite
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# 2. Fișiere de configurare, date, jurnale, backup-uri și surse
+<FilesMatch "\.(env|ini|log|sh|sql|sqlite|db|bak|old|orig|swp|tmp|dist|lock|json|ya?ml|md|xml\.dist|phar|inc|conf|cfg)$">
+    Require all denied
+</FilesMatch>
+
+# 3. Singurul script PHP executabil este front controller-ul
+<FilesMatch "\.(php|phtml|php[3-8]|phps|pht)$">
+    Require all denied
+</FilesMatch>
+<Files "index.php">
+    Require all granted
+</Files>
+
+# 4. Cereri de maximum 13 MB (fișier de 12 MB + câmpurile formularului)
+LimitRequestBody 13631488
+
+# 5. Antete de securitate și pentru fișierele statice (aplicația PHP își trimite propriile antete,
+#    inclusiv CSP cu nonce; "setifempty" nu le suprascrie)
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header setifempty X-Content-Type-Options "nosniff"
+    Header setifempty X-Frame-Options "DENY"
+    Header setifempty Referrer-Policy "strict-origin-when-cross-origin"
+    Header setifempty Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header setifempty Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; frame-ancestors 'none'"
+    Header setifempty Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=()"
+    Header setifempty Cross-Origin-Resource-Policy "same-origin"
+</IfModule>
+
+# 6. Rescriere URL
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Metode HTTP nefolosite de aplicație
+    RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST)$ [NC]
+    RewriteRule ^ - [F]
+
+    # Tot ce nu este fișier static ajunge la index.php (Front Controller)
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^ index.php [L,QSA]

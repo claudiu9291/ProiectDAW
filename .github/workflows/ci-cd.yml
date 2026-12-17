@@ -25,7 +25,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, gd, pdo, pdo_sqlite
+          extensions: mbstring, gd, fileinfo, pdo, pdo_sqlite
           coverage: none
 
       - name: Validare composer.json
@@ -66,13 +66,23 @@ jobs:
       - name: Build imagine
         run: docker build -t agrolocal:ci .
 
-      - name: Pornire container (SQLite) și verificare răspuns
+      - name: Pornire container (SQLite), verificare răspuns, antete de securitate și .htaccess
         run: |
           docker run -d --name agrolocal -p 8080:80 -e APP_URL=http://localhost:8080 agrolocal:ci
           for i in $(seq 1 30); do curl -fs http://localhost:8080/ > /dev/null && break; sleep 1; done
           curl -fsS -o index.html http://localhost:8080/
           grep -q "caruselPrincipal" index.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/produse)" = "200"
+          curl -fsS -D headers.txt -o /dev/null http://localhost:8080/
+          grep -qi "content-security-policy: default-src 'self'" headers.txt
+          grep -qi "strict-transport-security" headers.txt
+          grep -qi "x-frame-options: DENY" headers.txt
+          grep -qi "^server: Apache\s*$" headers.txt
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/.htaccess)" = "403"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/uploads/.htaccess)" = "403"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/composer.json)" = "403"
+          docker exec agrolocal sh -c 'echo "<?php echo 1;" > public/uploads/x.php'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/uploads/x.php)" = "403"
           echo "Smoke test reușit"
 
       - name: Jurnal container (la eșec)

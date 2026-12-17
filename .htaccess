@@ -1,0 +1,14 @@
+# Pentru găzduiri unde rădăcina site-ului este folderul proiectului (nu public/):
+# totul este trimis în public/, iar codul sursă, datele și configurările nu pot fi accesate.
+Options -Indexes
+ServerSignature Off
+
+<FilesMatch "^\.|\.(env|ini|log|sql|sqlite|lock|json|ya?ml|md|xml|sh|dist)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(src|views|storage|database|vendor|tests|docker|\.git|\.github)(/|$) - [F,L]
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>

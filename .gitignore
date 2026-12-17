@@ -13,8 +13,9 @@ Thumbs.db
 !/storage/logs/.gitkeep
 /storage/cache/
 
-# Fișiere încărcate de utilizatori (păstrăm doar imaginile demo)
+# Fișiere încărcate de utilizatori (păstrăm doar imaginile demo și protecția .htaccess)
 public/uploads/*
+!public/uploads/.htaccess
 !public/uploads/default_honey.jpg
 !public/uploads/default_tomatoes.jpg
 

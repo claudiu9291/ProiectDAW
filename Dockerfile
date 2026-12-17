@@ -7,8 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install -j"$(nproc)" gd pdo_mysql \
     && rm -rf /var/lib/apt/lists/*
 
-# Apache: rewrite (Front Controller)
-RUN a2enmod rewrite
+# Apache: rewrite (Front Controller), headers (antete de securitate)
+RUN a2enmod rewrite headers
 
 # DocumentRoot = /public (codul sursă, șabloanele și datele nu sunt accesibile din web)
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
@@ -16,6 +16,8 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
     && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/agrolocal.ini
+COPY docker/apache.conf /etc/apache2/conf-available/zz-agrolocal.conf
+RUN a2enconf zz-agrolocal
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
