@@ -22,5 +22,6 @@
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_URL" value="http://localhost" force="true"/>
+        <env name="LOG_PAGE_VIEWS" value="false" force="true"/>
     </php>
 </phpunit>

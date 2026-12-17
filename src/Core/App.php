@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Config\Database;
+use App\Contracts\ActivityLoggerInterface;
 use App\Contracts\OrderRepositoryInterface;
 use App\Contracts\ProductRepositoryInterface;
 use App\Contracts\UserRepositoryInterface;
@@ -16,6 +17,7 @@ use App\Controllers\ProductController;
 use App\Exceptions\AppException;
 use App\Exceptions\AuthenticationException;
 use App\Exceptions\MethodNotAllowedException;
+use App\Logging\FileActivityLogger;
 use App\Models\Role;
 use App\Repositories\PdoLookupRepository;
 use App\Repositories\PdoOrderRepository;
@@ -26,7 +28,7 @@ use PDO;
 use Throwable;
 
 /**
- * Kernel-ul aplicației (Front Controller): sesiune -> rutare -> autorizare -> controller.
+ * Kernel-ul aplicației (Front Controller): sesiune -> rutare -> autorizare -> controller -> jurnal.
  */
 final class App
 {
@@ -50,6 +52,11 @@ final class App
     public function handle(Request $request): Response
     {
         $this->registerServices($request);
+        $this->logger()->withContext([
+            'ip' => $request->ip(),
+            'method' => $request->method,
+            'url' => mb_substr($request->path, 0, 200),
+        ]);
 
         try {
             Session::start($request->isSecure());
@@ -87,7 +94,12 @@ final class App
         [$class, $action] = $match['handler'];
         /** @var Controller $controller */
         $controller = new $class($this->container);
-        return $controller->{$action}($request, ...array_values($match['params']));
+        $response = $controller->{$action}($request, ...array_values($match['params']));
+
+        if ($request->method === 'GET' && $response->status === 200 && Env::bool('LOG_PAGE_VIEWS', true)) {
+            $this->logger()->record('PAGE_VIEW', [], 'DEBUG');
+        }
+        return $response;
     }
 
     private function handleException(Throwable $e, Request $request): Response
@@ -101,6 +113,15 @@ final class App
         }
 
         if ($e instanceof AppException) {
+            $status = $e->getStatusCode();
+            $action = match ($status) {
+                403 => 'ACCESS_DENIED',
+                404 => 'NOT_FOUND',
+                405 => 'METHOD_NOT_ALLOWED',
+                default => 'APP_ERROR',
+            };
+            $this->logger()->record($action, ['status' => $status, 'message' => $e->getMessage()], $status >= 500 ? 'ERROR' : 'WARNING');
+
             $response = $this->renderError($e->getStatusCode(), $e->getTitle(), $e->getMessage());
             if ($e instanceof MethodNotAllowedException) {
                 $response->withHeader('Allow', implode(', ', $e->getAllowed()));
@@ -108,6 +129,7 @@ final class App
             return $response;
         }
 
+        $this->logger()->record('SERVER_ERROR', ['type' => $e::class, 'message' => $e->getMessage()], 'ERROR');
         error_log('[AgroLocal] ' . $e::class . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
         $message = Env::bool('APP_DEBUG') ? $e->getMessage() : 'A apărut o eroare neașteptată. Te rugăm să încerci din nou.';
         return $this->renderError(500, 'Eroare internă', $message);
@@ -130,6 +152,11 @@ final class App
         return new Response($html, $status);
     }
 
+    private function logger(): ActivityLoggerInterface
+    {
+        return $this->container->get(ActivityLoggerInterface::class);
+    }
+
     private function session(): Session
     {
         return $this->container->get(Session::class);
@@ -144,6 +171,10 @@ final class App
         $view->share('currentUser', $user);
         $view->share('flashes', $this->session()->pullFlashes());
         $view->share('old', $this->session()->pullOldInput());
+
+        if ($user !== null) {
+            $this->logger()->withContext(['user' => $user->email]);
+        }
     }
 
     public function baseUrl(Request $request): string
@@ -181,6 +212,9 @@ final class App
 
         // Servicii legate de cererea curentă: recreate la fiecare cerere.
         $c->set(Session::class, static fn (): Session => new Session());
+        $c->set(ActivityLoggerInterface::class, static fn (): FileActivityLogger => new FileActivityLogger(
+            Env::get('LOG_FILE', $storage . '/logs/activity.log') ?? $storage . '/logs/activity.log'
+        ));
         $c->set(AuthService::class, static fn (Container $c): AuthService => new AuthService($c->get(UserRepositoryInterface::class), $c->get(Session::class)));
         $baseUrl = $this->baseUrl($request);
         $c->set(View::class, static function () use ($root, $basePath, $request, $baseUrl): View {
