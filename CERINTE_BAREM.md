@@ -51,6 +51,29 @@ Fiecare criteriu din „Barem de evaluare – Proiect de dezvoltare web”, cu l
 | **01. Logging în fișier, consultabil ulterior** | `src/Logging/FileActivityLogger.php` (implementează `ActivityLoggerInterface`) scrie în `storage/logs/activity.log` câte o linie JSON per acțiune: dată, nivel, acțiune, utilizator, IP, cerere și detalii. Se înregistrează autentificările (reușite și eșuate), deconectarea, înregistrarea, adăugarea/editarea/ștergerea produselor, căutările, schimbările de rol, accesul interzis (403), paginile inexistente (404), erorile și vizualizările de pagini. Parolele sunt înlocuite cu `***`. Consultare și filtrare în `/admin/jurnal`, descărcare din `/admin/jurnal/descarca` (doar administratorul). Teste: `FileActivityLoggerTest`, `HttpKernelTest`. |
 | **02. Hosting** | Publicare pe Render din `Dockerfile` (PHP 8.2 + Apache), configurată în `render.yaml`, cu deploy automat la fiecare push pe `main`. `docker/start.sh` adaptează portul Apache la variabila `PORT` dată de Render. Instrucțiuni în `README.md`. |
 
-## Nota 8 – Nota 10
+## Nota 8 – SEO și plăți online
 
-SEO și plățile online (nota 8) și cerințele de securitate (notele 9 și 10) urmează să fie implementate.
+| Criteriu | Implementare |
+|---|---|
+| **01. SEO minimum 90 (Lighthouse)** | Scor Lighthouse SEO **100** pe pagina principală, catalog, pagina de produs și „Despre noi”. `views/layouts/main.php`: `lang="ro"`, `title` și `meta description` unice, `meta robots` (`noindex` pe paginile private și pe rezultatele căutărilor), `link rel="canonical"`, Open Graph și Twitter Card, date structurate JSON-LD (`Organization`, `WebSite` cu căutare, `ItemList`, `Product` cu preț și stoc, `BreadcrumbList`). `SeoController`: `/robots.txt` și `/sitemap.xml` generat din baza de date. Imagini cu `alt`, un singur `h1` pe pagină. Teste în `HttpKernelTest`. |
+| **02. Plăți cu Stripe** | Butonul „Plătește online cu cardul” de pe pagina produsului → `CheckoutController::create` creează comanda „în așteptare” și sesiunea **Stripe Checkout** (`src/Payments/StripeCheckoutGateway.php`, SDK `stripe/stripe-php`). La întoarcere, plata este **verificată pe server** la Stripe (nu din URL); abia atunci comanda devine „plătită” și stocul scade (o singură dată). Webhook `/stripe/webhook` cu **semnătură verificată** pentru confirmarea directă de la Stripe. Cheile se citesc din `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` (mod test); fără cheie se folosește `DemoCheckoutGateway` pentru rulare locală. Teste: `CheckoutTest`, `PaymentGatewayTest`. |
+
+## Nota 9 – Securitate (I)
+
+| Criteriu | Implementare |
+|---|---|
+| **01. CSRF** | `src/Security/CsrfProtection.php`: token per sesiune în fiecare formular POST (`View::csrfField()`), verificat cu `hash_equals` de kernel (`App::dispatch`) pentru toate cererile POST; tokenul se reînnoiește la autentificare. Cererile fără token valid sunt respinse (419) și înregistrate în jurnal (`CSRF_REJECTED`). Teste: `CsrfProtectionTest`, `HttpKernelTest`. |
+| **02. XSS** | Ieșire: toate valorile afișate trec prin `e()` (`htmlspecialchars` cu `ENT_QUOTES`). Intrare: `InputSanitizer` elimină HTML-ul din nume, descrieri și numele fermei. JSON-LD codificat cu `JSON_HEX_TAG`. Content-Security-Policy fără `unsafe-inline` (nota 10). Teste: `XssProtectionTest`, `HttpKernelTest`. |
+| **03. SQL Injection** | Toate interogările folosesc PDO cu **prepared statements** și parametri legați (`src/Repositories`); `PDO::ATTR_EMULATE_PREPARES = false`. Atacuri testate pe autentificare, căutare și parametrii din rute: `tests/Integration/SqlInjectionTest.php`. |
+| **04. Încărcare fișiere maximum 12 MB** | `src/Security/ImageUpload.php` (`MAX_BYTES = 12 MB`), verificat și în browser (`app.js`), în formular (`MAX_FILE_SIZE`), în PHP (`upload_max_filesize = 12M`) și în Apache (`LimitRequestBody`). |
+| **05. Doar extensii aprobate** | Doar `.jpg`, `.jpeg`, `.png`: se verifică extensia (una singură, fără `.php.jpg`), tipul MIME real (`finfo`) și conținutul imaginii; fișierul primește un nume aleator. Teste: `ImageUploadTest`, `HttpKernelTest`. |
+
+## Nota 10 – Securitate (II)
+
+| Criteriu | Implementare |
+|---|---|
+| **01. Rate limit (100 cereri / minut)** | `src/Security/RateLimiter.php`: fereastră glisantă per IP; la a 101-a cerere într-un minut IP-ul este blocat 60 de secunde cu **429 Too Many Requests** și antetul `Retry-After`; evenimentul `RATE_LIMITED` intră în jurnal. Limitele sunt configurabile (`RATE_LIMIT_*`). Teste: `RateLimiterTest`, `HttpKernelTest`. |
+| **02. CAPTCHA** | `src/Security/ImageCaptcha.php`: imagine PNG generată pe server (GD), cu zgomot și distorsionare, 5 caractere, valabilă 5 minute și de unică folosință, la autentificare și înregistrare (`/captcha.png`, buton de reîmprospătare). Teste: `ImageCaptchaTest`, `HttpKernelTest`. |
+| **03. Anti-steganografie** | Fiecare fotografie încărcată este **re-encodată** cu GD (JPEG nou, fără metadate EXIF, comentarii sau biții ascunși în pixeli), după ce sunt respinse fișierele cu cod (`<?php`, `<script`), arhive/executabile lipite (ZIP, RAR, PDF, ELF...) sau date după sfârșitul imaginii. Testul `ImageUploadTest` ascunde un mesaj în biții LSB și verifică faptul că dispare. |
+| **04. Security Headers nota A** | `src/Security/SecurityHeaders.php`: `Content-Security-Policy` cu **nonce per cerere** (fără `unsafe-inline`), `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`; ascunse `X-Powered-By` și versiunea Apache (`ServerTokens Prod`). Verificate în teste și în smoke testul din CI. |
+| **05. Protecție .htaccess** | `public/.htaccess`: fără listarea directoarelor, interzise fișierele ascunse (`.env`, `.htaccess`), de configurare, jurnalele, bazele de date și backup-urile, orice script PHP în afară de `index.php`, metodele HTTP în afară de GET/HEAD/POST, cereri peste 13 MB. `public/uploads/.htaccess`: doar imagini, PHP dezactivat. `.htaccess` în rădăcină și `Require all denied` în `src`, `views`, `storage`, `database`, `tests` pentru găzduirile fără folder `public`. Verificate în CI (403 pe `/.htaccess`, `/composer.json`, un `.php` din `uploads`). |

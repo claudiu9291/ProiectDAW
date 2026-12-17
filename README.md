@@ -21,6 +21,7 @@ Produsele **bio certificate RO-ECO** primesc automat 5% reducere.
 | 8 | Istoric comenzi | utilizator autentificat | `/comenzi` |
 | 9 | Administrare: statistici, schimbare roluri, toate comenzile | admin | `/admin` |
 | 10 | Jurnal de activitate (filtrare + descărcare fișier log) | admin | `/admin/jurnal` |
+| 11 | Cumpărare produs cu plată online prin Stripe Checkout | utilizator autentificat | `/produs/{slug}` → `/checkout` |
 
 ## Conturi demo
 
@@ -119,6 +120,13 @@ Aplicația este publicată pe [Render](https://render.com) din `Dockerfile` (PHP
 2. Render construiește imaginea și pornește containerul; `docker/start.sh` face ca Apache să asculte pe portul
    primit de la Render (variabila `PORT`).
 3. La fiecare push pe `main`, site-ul este republicat automat.
+
+### Plăți Stripe (mod test)
+
+În Render → **Environment** se completează `STRIPE_SECRET_KEY` (cheia `sk_test_...` din Stripe Dashboard → Developers
+→ API keys) și, pentru confirmarea prin webhook, `STRIPE_WEBHOOK_SECRET` (endpoint `https://<site>/stripe/webhook`,
+evenimentul `checkout.session.completed`). Plata se testează cu cardul de test Stripe `4242 4242 4242 4242`, orice dată
+viitoare și orice CVC. Fără cheie, aplicația folosește procesatorul demonstrativ (plata este simulată).
 
 Baza de date este SQLite, creată automat la pornire cu datele demo. Pe planul gratuit discul nu este persistent,
 deci datele noi și jurnalul de activitate se resetează la fiecare redeploy sau repornire.
